@@ -1,9 +1,3 @@
-
-# Node.js
-# Build a general Node.js project with npm.
-# Add steps that analyze code, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
-
 trigger:
   - dev
 pr: none
@@ -16,32 +10,24 @@ steps:
       echo "##vso[build.addbuildtag]trigger-$(Build.Reason)"
     displayName: "Tag build with trigger reason"
 
-  - task: NodeTool@0
-    inputs:
-      versionSpec: "18.x"
-    displayName: "Install Node.js"
-
-  - task: Npm@1
-    inputs:
-      command: "install"
-      workingDir: 'src/MyWebApp'
-    displayName: "npm install"
-
-  - script: npm run build
-    displayName: "npm build"
-
   - task: CopyFiles@2
     inputs:
-      Contents: "_site/**" # Pull the build directory
-      TargetFolder: "$(Build.ArtifactStagingDirectory)"
-  - task: PublishBuildArtifacts@1
-    inputs:
-      PathtoPublish: "$(Build.ArtifactStagingDirectory)/_site" # build files
-      ArtifactName: "drop" # output artifact named drop
+      SourceFolder: "$(Build.SourcesDirectory)/_site"
+      Contents: "**"
+      TargetFolder: "$(Build.ArtifactStagingDirectory)/_site"
+    displayName: "Copy site files"
+
   - task: ArchiveFiles@2
     inputs:
-      rootFolderOrFile: "$(Build.ArtifactStagingDirectory)"
-      includeRootFolder: true
+      rootFolderOrFile: "$(Build.ArtifactStagingDirectory)/_site"
+      includeRootFolder: false
       archiveType: "zip"
       archiveFile: "$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip"
       replaceExistingArchive: true
+    displayName: "Zip site"
+
+  - task: PublishBuildArtifacts@1
+    inputs:
+      PathtoPublish: "$(Build.ArtifactStagingDirectory)"
+      ArtifactName: "drop"
+    displayName: "Publish artifact"
