@@ -1,0 +1,37 @@
+trigger:
+  - dev
+pr: none
+
+pool:
+  vmImage: "ubuntu-latest"
+
+steps:
+  - checkout: self
+    fetchDepth: 1          # latest commit only, not full history
+    clean: true
+
+  - script: |
+      echo "##vso[build.addbuildtag]trigger-$(Build.Reason)"
+    displayName: "Tag build with trigger reason"
+
+  - script: |
+      echo "Disk before cleanup:"; df -h /
+      sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      echo "Disk after cleanup:"; df -h /
+      echo "Size of _site:"; du -sh "$(Build.SourcesDirectory)/_site"
+    displayName: "Free disk space + show sizes"
+
+  - task: ArchiveFiles@2
+    inputs:
+      rootFolderOrFile: "$(Build.SourcesDirectory)/_site"
+      includeRootFolder: false
+      archiveType: "zip"
+      archiveFile: "$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip"
+      replaceExistingArchive: true
+    displayName: "Zip site (directly from source)"
+
+  - task: PublishPipelineArtifact@1
+    inputs:
+      targetPath: "$(Build.ArtifactStagingDirectory)/$(Build.BuildId).zip"
+      artifact: "drop"
+    displayName: "Publish zip"
