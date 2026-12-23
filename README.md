@@ -111,8 +111,10 @@ The editable [header](prototype-2019/_includes/header.liquid) and
 variable preserves existing relative links. The
 [2019 includes](prototype-2019/_includes/2019/) contain repeated historical
 head, sidebar, and script fragments, including variants that apply only to
-some pages. Check their usage before changing one. Fragment names include a
-content identifier from extraction; they are not recalculated during builds.
+some pages. Fragments that were used exactly twice were returned to their page
+sources for review. Check remaining fragment usage before changing one.
+Fragment names include a content identifier from extraction; they are not
+recalculated during builds.
 
 The sources use standard Liquid `include`, `render`, and `raw` tags. HTML
 between `raw` and `endraw` is literal, including `{{` and `{%` in scripts.

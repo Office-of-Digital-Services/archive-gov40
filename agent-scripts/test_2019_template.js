@@ -137,6 +137,43 @@ test("page sources build independently, retain literal content, and use shared t
   assert.match(result.stderr + result.stdout, /Stale generated page needs review before removal/);
 });
 
+test("inlined fragments can be edited independently on their pages", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-inlined-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const affected = [
+    "2019/05/22/tomorrow-governor-gavin-newsom-to-speak-at-sacramento-host-breakfast/index.html",
+    "2019/05/page/3/index.html",
+  ];
+  for (const page of affected) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+  }
+  const build = () => spawnSync(process.execPath, [
+    cli, "--config=eleventy.config.js", "--quiet",
+  ], { cwd: path.join(fixture, "prototype-2019"), encoding: "utf8" });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  const outputs = affected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+  const template = path.join(fixture, "pages", affected[0].replace(/\.html$/, ".liquid"));
+  const source = fs.readFileSync(template, "utf8");
+  const before = '"page_id":"60166"';
+  const after = '"page_id":"987654321"';
+  assert.equal(source.split(before).length, 2);
+  assert.ok(outputs.every(output => output.includes(before)));
+  fs.writeFileSync(template, source.replace(before, after));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", affected[0]), "utf8"),
+    outputs[0].replace(before, after));
+  assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", affected[1]), "utf8"), outputs[1]);
+});
+
 test("article timestamps are shared by metadata and JSON-LD", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-timestamps-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
