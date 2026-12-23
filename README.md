@@ -37,6 +37,7 @@ migrated, so `_site/` is still required for the current site and preview.
 With Node.js 18 or later (prefer a supported LTS release) and Python 3 installed:
 
 ```sh
+npm ci
 cd prototype-2019
 npm ci
 npm run build
@@ -57,6 +58,20 @@ For a page without a suitable template, place its complete `.html` file under
 `/2019/01/example/index.html`. Other file types in this folder are not
 copied. Remove the corresponding Liquid source when replacing a template;
 the build fails if both sources target the same output page.
+
+### Formatting Liquid
+
+Run `npm ci` in the repository root to install the local formatting tools.
+In a trusted VS Code workspace, install the recommended Prettier and Shopify
+Liquid extensions. Liquid files then use Prettier on save; they do not need
+to be renamed. From the repository root, an individual file can also be
+formatted with `npx prettier --write path/to/file.liquid`.
+
+The checked-in `_site/`, copied `pages/notemplate/`, and generated preview
+are excluded from Prettier. Existing templates have not all been reformatted.
+HTML inside Liquid `raw` blocks remains literal and is not generally reformatted.
+Formatting can change whitespace at Liquid boundaries, even inside scripts;
+inspect the diff and run the prototype build and verifier after formatting.
 
 Each page source follows its URL's folder structure and contains its own
 `<main>` content, page-specific metadata values, and other page-specific markup.
@@ -131,8 +146,8 @@ are used by three footer variants. The `category_archives` parameter retains an
 additional historical script where it was present; each variant keeps its own
 opening scripts. The [translation widget](prototype-2019/_includes/2019/footer-translation-widget.liquid)
 is also shared with a fourth footer variant. Verification permits changes to
-blank lines at selected footer script boundaries, but still checks whitespace
-inside scripts, styles, preformatted content, and visible text.
+blank lines at selected footer script boundaries and between two specific Divi
+variable declarations.
 
 The [opening head fragment](prototype-2019/_includes/2019/head-966048cfbf922c12.liquid)
 uses `omit_html_height` to preserve pages without the inline height style.
@@ -169,11 +184,15 @@ raw block.
 [The extraction script](agent-scripts/migrate_2019_templates.py) records how
 the initial sources were made; it refuses to overwrite existing sources.
 
-Verification compares every 2019 output page byte-for-byte with the archive
-after applying the intended topic-count, navigation-link, canonical URL,
-pagination, title, and preview-image metadata changes and removing HTML
-comments. This is stricter than visual or whitespace-insensitive comparison and
-will report other intentional edits too.
+Verification compares every 2019 output page with the archive after applying
+the intended topic-count, navigation-link, canonical URL, pagination, title,
+and preview-image metadata changes and removing HTML comments. Exact matches
+are checked first; otherwise, a conservative formatting-aware comparison
+checks markup and significant text. Apart from the specific footer exceptions,
+it checks whitespace inside scripts, styles, and preformatted elements.
+The comparison cannot determine whitespace rules from external CSS, so it
+does not replace reviewing rendered pages. Other intentional edits may also
+be reported.
 Copied pages outside 2019 are not included in that comparison. If a source
 page is removed, the build reports its stale generated page for review rather
 than deleting it.

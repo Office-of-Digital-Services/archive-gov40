@@ -4,6 +4,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
+const prettier = require("prettier");
+const { equivalentHtml } = require("./formatting_equivalence");
 
 const root = path.resolve(__dirname, "..");
 const cli = path.join(root, "prototype-2019/node_modules/@11ty/eleventy/cmd.cjs");
@@ -17,6 +19,8 @@ function installVerifier(fixture, originals) {
   const verifier = path.join(fixture, "agent-scripts/verify_2019_prototype.js");
   fs.mkdirSync(path.dirname(verifier), { recursive: true });
   fs.copyFileSync(path.join(root, "agent-scripts/verify_2019_prototype.js"), verifier);
+  fs.copyFileSync(path.join(root, "agent-scripts/formatting_equivalence.js"),
+    path.join(fixture, "agent-scripts/formatting_equivalence.js"));
   for (const [page, content] of originals) {
     const destination = path.join(fixture, "_site", page);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -32,10 +36,29 @@ function installVerifier(fixture, originals) {
   return () => spawnSync(process.execPath, [verifier], {
     cwd: fixture,
     encoding: "utf8",
-    env: { ...process.env, NODE_PATH: [path.join(root, "prototype-2019/node_modules"), process.env.NODE_PATH]
+    env: { ...process.env, NODE_PATH: [path.join(root, "node_modules"),
+      path.join(root, "prototype-2019/node_modules"), process.env.NODE_PATH]
       .filter(Boolean).join(path.delimiter) },
   });
 }
+
+test("formatting comparison preserves meaningful content and whitespace", async () => {
+  assert.equal(await equivalentHtml('<div id="test">Example</div>',
+    '<div\n id="test"\n>Example</div>'), true);
+  for (const [before, after] of [
+    ["<p>A  B</p>", "<p>A B</p>"],
+    ["<span>A</span> <span>B</span>", "<span>A</span><span>B</span>"],
+    ['<div style="white-space: pre">A  B</div>', '<div style="white-space: pre">A B</div>'],
+    ['<div style="white-space: pre"> </div>', '<div style="white-space: pre"></div>'],
+    ["<pre>A\n\nB</pre>", "<pre>A\nB</pre>"],
+    ["<textarea>A\n\nB</textarea>", "<textarea>A\nB</textarea>"],
+    ["<script>let x = 1;\n</script>", "<script>let x=1;\n</script>"],
+    ["<style>p { color: red; }</style>", "<style>p{color:red;}</style>"],
+    ['<div id="one">A</div>', '<div id="two">A</div>'],
+  ]) {
+    assert.equal(await equivalentHtml(before, after), false, `${before} vs ${after}`);
+  }
+});
 
 test("includes do not wrap a single render", () => {
   function check(directory) {
@@ -50,7 +73,7 @@ test("includes do not wrap a single render", () => {
   check(path.join(root, "prototype-2019/_includes"));
 });
 
-test("page sources build independently, retain literal content, and use shared templates", t => {
+test("page sources build independently, retain literal content, and use shared templates", async t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-2019-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
   fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
@@ -84,10 +107,32 @@ test("page sources build independently, retain literal content, and use shared t
     originals.set(page, output);
   }
 
+  const formattedPage = path.join(fixture, "pages", pages[0].replace(/\.html$/, ".liquid"));
+  const originalSource = fs.readFileSync(formattedPage, "utf8");
+  const config = await prettier.resolveConfig(path.join(root, "pages", pages[0].replace(/\.html$/, ".liquid")));
+  const formattedSource = await prettier.format(originalSource, { ...config, filepath: formattedPage });
+  assert.notEqual(formattedSource, originalSource);
+  fs.writeFileSync(formattedPage, formattedSource);
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+  fs.writeFileSync(formattedPage, originalSource);
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+
   const article = path.join(fixture, ".preview-2019", pages[2]);
   const articleOutput = originals.get(pages[2]);
   assert.match(articleOutput, /id="divi-custom-script-js" src="\/wp-content\/themes\/Divi\/js\/scripts\.min\.js\?ver=4\.27\.9"/);
   assert.match(articleOutput, /id="et-divi-customizer-global-cached-inline-styles" href="\/wp-content\/et-cache\//);
+  const wrappedScript = articleOutput.replace('id="divi-custom-script-js" src=', 'id="divi-custom-script-js"\n src=');
+  assert.notEqual(wrappedScript, articleOutput);
+  fs.writeFileSync(article, wrappedScript);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+  fs.writeFileSync(article, wrappedScript.replace("scripts.min.js?ver=4.27.9", "scripts.min.js?ver=wrong"));
+  result = verify();
+  assert.notEqual(result.status, 0);
   const footerBoundary = '</script>\n<script id="google-translate-caweb-js"';
   assert.ok(articleOutput.includes(footerBoundary));
   fs.writeFileSync(article, articleOutput.replace(footerBoundary, footerBoundary.replace("\n", "\n\n \t\n")));

@@ -1,0 +1,9 @@
+{
+  "name": "archive-gov40",
+  "private": true,
+  "devDependencies": {
+    "@shopify/prettier-plugin-liquid": "1.11.9",
+    "angular-html-parser": "10.13.0",
+    "prettier": "3.10.3"
+  }
+}

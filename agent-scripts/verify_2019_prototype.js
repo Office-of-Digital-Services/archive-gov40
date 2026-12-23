@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const { createRequire } = require("node:module");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
+const { equivalentHtml } = require("./formatting_equivalence");
 
 const source = path.resolve(__dirname, "../_site/2019");
 const output = path.resolve(__dirname, "../.preview-2019/2019");
@@ -229,9 +230,53 @@ function normalizeFooterWhitespace(html) {
   return html.replace(segments, segment => {
     const opening = segment.match(/^<script\b(?:"[^"]*"|'[^']*'|[^'">])*>/i);
     const id = opening?.[0].match(/\sid=(["'])(.*?)\1/i)?.[2];
+    if (id === "divi-custom-script-js-extra") {
+      return segment.replace(
+        /(^var et_pb_custom = [^\r\n]*;)\n(?:[ \t]*\n)+(?=var et_pb_box_shadow_elements = \[\];)/gm,
+        "$1\n",
+      );
+    }
     if (!footerScripts.has(id)) return segment;
     return segment.replace(/<\/script\s*>[ \t]*\r?\n[ \t\r\n]*$/i, "</script>\n");
   });
+}
+
+function normalizeRelativeAssets(html, file) {
+  const page = new URL(`/2019/${file.split(path.sep).join("/")}`, "https://archive.invalid");
+  return html.replace(
+    /<!--[\s\S]*?-->|<script\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<link\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi,
+    tag => {
+      const script = /^<script\b/i.test(tag);
+      const stylesheet = /^<link\b/i.test(tag) && /\srel\s*=\s*(["'])stylesheet\1/i.test(tag);
+      if (!script && !stylesheet) return tag;
+      const end = tag.match(/^<(?:script|link)\b(?:"[^"]*"|'[^']*'|[^'">])*>/i)[0].length;
+      const attribute = script ? "src" : "href";
+      const opening = tag.slice(0, end).replace(
+        new RegExp(`(\\s${attribute}\\s*=\\s*)(["'])((?:\\.\\.?/)+.*?)\\2`, "i"),
+        (match, prefix, quote, href) => {
+          const target = new URL(href, page);
+          return `${prefix}${quote}${target.href.slice(target.origin.length)}${quote}`;
+        },
+      );
+      return opening + tag.slice(end);
+    },
+  );
+}
+
+const headerComparisons = new Map();
+
+async function matchesFormattedOutput(expected, actual, file) {
+  const header = /<header\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/header\s*>/i;
+  const before = expected.match(header);
+  const after = actual.match(header);
+  if (before && after && before[0] !== after[0]) {
+    const key = `${before[0]}\0${after[0]}`;
+    if (!headerComparisons.has(key)) headerComparisons.set(key, equivalentHtml(before[0], after[0]));
+    if (!await headerComparisons.get(key)) return false;
+    expected = expected.replace(before[0], after[0]);
+    if (expected === actual) return true;
+  }
+  return equivalentHtml(normalizeRelativeAssets(expected, file), normalizeRelativeAssets(actual, file));
 }
 
 function expectedArchive(file) {
@@ -250,18 +295,35 @@ async function main() {
   const all = [...new Set([...originals, ...generated])].sort();
   const sourceSet = new Set(originals);
   const outputSet = new Set(generated);
-  const differences = all.filter(file => {
-    if (!sourceSet.has(file) || !outputSet.has(file)) return true;
+  const differences = [];
+  for (const file of all) {
+    if (!sourceSet.has(file) || !outputSet.has(file)) {
+      differences.push(file);
+      continue;
+    }
     const actual = fs.readFileSync(path.join(output, file));
     const expected = expectedArchive(file);
     const template = path.resolve(__dirname, "../pages/2019", file.replace(/\.html$/, ".liquid"));
-    if (!fs.existsSync(template)) return !expected.equals(actual);
+    if (!fs.existsSync(template)) {
+      if (!expected.equals(actual)) differences.push(file);
+      continue;
+    }
     const actualText = actual.toString("utf8");
-    if (!Buffer.from(actualText, "utf8").equals(actual)) return true;
+    if (!Buffer.from(actualText, "utf8").equals(actual)) {
+      differences.push(file);
+      continue;
+    }
     const normalized = normalizeConvertedAssets(expected.toString("utf8"), actualText, file);
-    return !Buffer.from(normalizeFooterWhitespace(normalized))
-      .equals(Buffer.from(normalizeFooterWhitespace(actualText)));
-  });
+    const expectedHtml = normalizeFooterWhitespace(normalized);
+    const actualHtml = normalizeFooterWhitespace(actualText);
+    if (expectedHtml !== actualHtml) {
+      try {
+        if (!await matchesFormattedOutput(expectedHtml, actualHtml, file)) differences.push(file);
+      } catch (error) {
+        throw new Error(`Cannot compare ${file}: ${error.message}`, { cause: error });
+      }
+    }
+  }
   if (differences.length) {
     console.error(`${differences.length} missing, extra, or differing pages:`);
     differences.slice(0, 20).forEach(file => console.error(`  ${file}`));
