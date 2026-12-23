@@ -77,6 +77,9 @@ Title metadata uses normal spaces, replaces en dashes (`–`) with hyphens, and
 adds ` | Governor of California`. Article breadcrumbs use the same normalized
 title without the suffix; archive-page breadcrumbs remain separate. Some
 titles use the YAML escape `\u00a0` to preserve nonbreaking spaces in headings.
+For articles, the quoted `published_time` and `modified_time` fields supply
+both the article metadata and the corresponding JSON-LD dates. Archive
+listings do not have these fields.
 For pages with descriptions, `description` supplies the Open Graph and Twitter
 values. `short_description`, when present, supplies the standard and JSON-LD
 descriptions. Otherwise the shorter value is derived from `description`, using

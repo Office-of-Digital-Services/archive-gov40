@@ -122,6 +122,47 @@ test("page sources build independently, retain literal content, and use shared t
   assert.match(result.stderr + result.stdout, /Stale generated page needs review before removal/);
 });
 
+test("article timestamps are shared by metadata and JSON-LD", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-timestamps-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  for (const page of [pages[0], pages[2]]) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+  }
+  const template = path.join(fixture, "pages", pages[2].replace(/\.html$/, ".liquid"));
+  const original = fs.readFileSync(template, "utf8");
+  const published = "2021-04-02T18:24:37-07:00";
+  const modified = "2024-12-31T23:59:59+00:00";
+  fs.writeFileSync(template, original
+    .replace(/^published_time: .*$/m, `published_time: "${published}"`)
+    .replace(/^modified_time: .*$/m, `modified_time: "${modified}"`));
+  const build = () => spawnSync(process.execPath, [
+    cli, "--config=eleventy.config.js", "--quiet",
+  ], { cwd: path.join(fixture, "prototype-2019"), encoding: "utf8" });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  const article = fs.readFileSync(path.join(fixture, ".preview-2019", pages[2]), "utf8");
+  assert.ok(article.includes(`<meta property="article:published_time" content="${published}">`));
+  assert.ok(article.includes(`<meta property="article:modified_time" content="${modified}">`));
+  const graph = JSON.parse(article.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+  const schema = graph.find(item => item["@type"] === "WebPage");
+  assert.equal(schema.datePublished, published);
+  assert.equal(schema.dateModified, modified);
+  const listing = fs.readFileSync(path.join(fixture, ".preview-2019", pages[0]), "utf8");
+  assert.doesNotMatch(listing, /article:(?:published|modified)_time|"datePublished"|"dateModified"/);
+
+  fs.writeFileSync(template, original.replace(/^published_time: .*$/m, "published_time: 123"));
+  result = build();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /Metadata must be a string/);
+});
+
 test("untemplated pages copy unchanged and cannot collide with template output", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-untemplated-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
