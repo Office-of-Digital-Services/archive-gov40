@@ -112,14 +112,23 @@ plus `schema_author_id` and optional `schema_author_name` for its author.
 Archive listings use `schema_breadcrumb_title` for their final breadcrumb.
 
 The editable [header](prototype-2019/_includes/header.liquid) and
-[footer](prototype-2019/_includes/footer.liquid) are shared; their `root`
-variable preserves existing relative links. The
+[footer](prototype-2019/_includes/footer.liquid) are shared. Navigation links
+in the 2019 templates use root-relative paths, so the site must be served at
+the domain root; a path in the canonical base does not prefix these links.
+Existing `root` fields and render arguments are retained but no longer used by
+the header and footer. Asset URLs and untemplated pages are unchanged. The
 [2019 includes](prototype-2019/_includes/2019/) contain repeated historical
 head, sidebar, and script fragments, including variants that apply only to
 some pages. Fragments that were used exactly twice were returned to their page
 sources for review. Check remaining fragment usage before changing one.
 Fragment names include a content identifier from extraction; they are not
 recalculated during builds.
+
+Topic-cloud accessibility counts in 2019 templates come from
+[`topic-counts.json`](prototype-2019/_data/topic-counts.json). They use the
+highest values found in the existing archive; update this file when final
+counts are available. Historical tag sizes and other sidebar variations are
+preserved. Untemplated pages are not changed.
 
 The sources use standard Liquid `include`, `render`, and `raw` tags. HTML
 between `raw` and `endraw` is literal, including `{{` and `{%` in scripts.
@@ -129,9 +138,10 @@ raw block.
 the initial sources were made; it refuses to overwrite existing sources.
 
 Verification compares every 2019 output page byte-for-byte with the archive
-after applying the intended canonical URL, pagination, title, and preview-image
-metadata changes and removing HTML comments. This is stricter than visual or
-whitespace-insensitive comparison and will report other intentional edits too.
+after applying the intended topic-count, navigation-link, canonical URL,
+pagination, title, and preview-image metadata changes and removing HTML
+comments. This is stricter than visual or whitespace-insensitive comparison and
+will report other intentional edits too.
 Copied pages outside 2019 are not included in that comparison. If a source
 page is removed, the build reports its stale generated page for review rather
 than deleting it.

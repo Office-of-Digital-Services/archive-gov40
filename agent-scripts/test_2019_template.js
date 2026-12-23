@@ -137,6 +137,132 @@ test("page sources build independently, retain literal content, and use shared t
   assert.match(result.stderr + result.stdout, /Stale generated page needs review before removal/);
 });
 
+test("navigation links resolve from each page while non-navigation URLs stay unchanged", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-links-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const selected = ["2019/01/index.html", "2019/10/page/3/index.html"];
+  const relative = "../file%20name?q=one&amp;other=two#section";
+  const examples = [
+    `<a href="${relative}">Relative</a>`,
+    '<a href="../empty?#">Empty query and fragment</a>',
+    '<a href="#section">Fragment</a>',
+    '<a href="?q=one">Query</a>',
+    '<a href="/already/">Root</a>',
+    '<a href="//example.test/path">Protocol-relative</a>',
+    '<a href="https://example.test/path">External</a>',
+    '<a href="mailto:test@example.test">Email</a>',
+    '<img src="../image.png">',
+    '<script>const example = \'<a href="../script-only/">\';</script>',
+  ].join("\n");
+  const convertedExamples = page => {
+    const resolve = href => {
+      const url = new URL(href, `https://archive.invalid/${page}`);
+      return url.href.slice(url.origin.length);
+    };
+    return examples.replace(relative, resolve(relative)).replace("../empty?#", resolve("../empty?#"));
+  };
+  const archived = new Map();
+  for (const page of selected) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    const archive = fs.readFileSync(path.join(root, "_site", page), "utf8");
+    archived.set(page, archive.replace("</main>", `${examples}</main>`));
+    const template = fs.readFileSync(path.join(root, "pages", source), "utf8");
+    fs.writeFileSync(destination, template.replace("</main>",
+      `${convertedExamples(page)}</main>`));
+  }
+  const build = spawnSync(process.execPath, [cli, "--config=eleventy.config.js", "--quiet"], {
+    cwd: path.join(fixture, "prototype-2019"), encoding: "utf8",
+  });
+  assert.equal(build.status, 0, build.stderr);
+  const verify = installVerifier(fixture, archived);
+  let result = verify();
+  assert.equal(result.status, 0, result.stderr);
+  for (const page of selected) {
+    const output = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
+    assert.ok(output.includes(convertedExamples(page)));
+    assert.ok(output.includes('<a href="/contact/">'));
+  }
+  const deepPage = path.join(fixture, ".preview-2019", selected[1]);
+  const output = fs.readFileSync(deepPage, "utf8");
+  assert.ok(output.includes('href="/2019/10/page/file%20name?q=one&amp;other=two#section"'));
+  assert.ok(output.includes('href="/2019/10/page/empty?#"'));
+  assert.ok(output.includes('href="/tag/budget/"'));
+  fs.writeFileSync(deepPage, output.replace('href="/tag/budget/"', 'href="/wrong/"'));
+  result = verify();
+  assert.notEqual(result.status, 0);
+});
+
+test("topic counts are shared across sidebar variants", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-topics-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const selected = [
+    "2019/01/page/2/index.html",
+    "2019/01/page/7/index.html",
+    "2019/07/24/governor-gavin-newsom-signs-bill-creating-safe-drinking-water-fund/index.html",
+    "2019/12/13/governor-newsom-announces-appointments-17/index.html",
+  ];
+  const archived = new Map();
+  for (const page of selected) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+    archived.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [cli, "--config=eleventy.config.js", "--quiet"], {
+    cwd: path.join(fixture, "prototype-2019"), encoding: "utf8",
+  });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  const verify = installVerifier(fixture, archived);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+  const outputs = selected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+  for (const output of outputs) {
+    assert.ok(output.includes('aria-label="Appointments (734 items)"'));
+    assert.ok(output.includes('aria-label="Climate (720 items)"'));
+  }
+  assert.ok(outputs[0].includes('value="https://www.gov.ca.gov/2019/01/" selected="selected"'));
+  assert.ok(outputs[0].includes("var makeSpace = false;"));
+  assert.doesNotMatch(outputs[3], /var makeSpace = false;/);
+
+  const data = path.join(fixture, "prototype-2019/_data/topic-counts.json");
+  const counts = JSON.parse(fs.readFileSync(data, "utf8"));
+  counts.appointments = 739;
+  counts.climate = 721;
+  fs.writeFileSync(data, JSON.stringify(counts));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    const updated = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
+    assert.equal(updated, outputs[index]
+      .replace("Appointments (734 items)", "Appointments (739 items)")
+      .replace("Climate (720 items)", "Climate (721 items)"));
+  }
+  const generated = path.join(fixture, ".preview-2019", selected[0]);
+  const output = fs.readFileSync(generated, "utf8");
+  fs.writeFileSync(generated, output.replace("Appointments (739 items)", "Appointments (738 items)"));
+  assert.notEqual(verify().status, 0);
+
+  counts.appointments = 0;
+  fs.writeFileSync(data, JSON.stringify(counts));
+  result = build();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /Invalid topic count for appointments/);
+});
+
 test("inlined fragments can be edited independently on their pages", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-inlined-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));

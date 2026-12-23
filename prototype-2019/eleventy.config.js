@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const topicCounts = require("./_data/topic-counts.json");
 
 const source = path.resolve(__dirname, "../pages/2019");
 const untemplated = path.resolve(__dirname, "../pages/notemplate");
@@ -67,6 +68,12 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("title_metadata", value =>
     metadataText(value).replace(/\s+/gu, " ").trim().replace(/–/gu, "-")
   );
+  eleventyConfig.addFilter("topic_count", slug => {
+    if (!Object.hasOwn(topicCounts, slug) || !Number.isSafeInteger(topicCounts[slug]) || topicCounts[slug] <= 0) {
+      throw new TypeError(`Invalid topic count for ${slug}.`);
+    }
+    return topicCounts[slug];
+  });
   eleventyConfig.addFilter("canonical_path_url", (urlPath, base) => {
     if (typeof urlPath !== "string" || !urlPath.startsWith("/") || urlPath.startsWith("//") || /[?#]/.test(urlPath)) {
       throw new TypeError("URL path must be absolute, without a query or fragment.");

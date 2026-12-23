@@ -6,6 +6,7 @@ const { pathToFileURL } = require("node:url");
 const source = path.resolve(__dirname, "../_site/2019");
 const output = path.resolve(__dirname, "../.preview-2019/2019");
 const { canonicalBaseUrl } = require("../prototype-2019/_data/site.json");
+const topicCounts = require("../prototype-2019/_data/topic-counts.json");
 const imageDimensions = new Map();
 let imageDimensionsFromData;
 
@@ -159,11 +160,49 @@ function removeArchiveComments(html, file) {
   return html.replace(/<!--[\s\S]*?-->/g, "");
 }
 
+function replaceNavigationTags(html, replaceTag) {
+  return html.replace(
+    /<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<a(?:rea)?\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi,
+    tag => /^<a(?:rea)?\b/i.test(tag) ? replaceTag(tag) : tag,
+  );
+}
+
+function normalizeNavigationLinks(html, file) {
+  const relative = file.split(path.sep).join("/");
+  const page = new URL(`/2019/${relative}`, "https://archive.invalid");
+  return replaceNavigationTags(html, tag =>
+    tag.replace(/(\s+href\s*=\s*)(["'])(.*?)\2/is, (attribute, prefix, quote, href) => {
+      if (!href || /^[/?#]/.test(href) || /^[a-z][a-z\d+.-]*:/i.test(href)) return attribute;
+      if (/&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]+);/i.test(href.replace(/&amp;/gi, ""))) {
+        throw new Error(`Navigation href needs entity review in ${file}: ${href}`);
+      }
+      const target = new URL(href, page);
+      if (target.origin !== page.origin) throw new Error(`Unexpected navigation target in ${file}: ${href}`);
+      return `${prefix}${quote}${target.href.slice(target.origin.length)}${quote}`;
+    }),
+  );
+}
+
+function normalizeTopicCounts(html, file) {
+  const template = path.resolve(__dirname, "../pages/2019", file.replace(/\.html$/, ".liquid"));
+  if (!fs.existsSync(template)) return html;
+  return replaceNavigationTags(html, tag => {
+    if (!/^<a\b/i.test(tag) || !/\sclass="[^"]*\btag-cloud-link\b[^"]*"/i.test(tag)) return tag;
+    const href = tag.match(/\shref="\/tag\/([^/"]+)\/"/i);
+    const label = tag.match(/(\saria-label="[^"]* \()\d+( items?\)")/i);
+    const count = href && topicCounts[href[1]];
+    if (!href || !label || !Object.hasOwn(topicCounts, href[1]) || !Number.isSafeInteger(count) || count <= 0) {
+      throw new Error(`Unexpected topic link or count in ${file}: ${tag}`);
+    }
+    return tag.replace(label[0], `${label[1]}${count}${label[2]}`);
+  });
+}
+
 function expectedArchive(file) {
   const original = fs.readFileSync(path.join(source, file), "utf8");
-  return Buffer.from(removeArchiveComments(
+  return Buffer.from(normalizeTopicCounts(normalizeNavigationLinks(removeArchiveComments(
     normalizeImageMetadata(normalizeTitleMetadata(normalizeArchiveUrls(original, file), file), file), file,
-  ), "utf8");
+  ), file), file), "utf8");
 }
 
 async function main() {
