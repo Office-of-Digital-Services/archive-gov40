@@ -47,22 +47,28 @@ module.exports = function (eleventyConfig) {
     JSON.stringify(metadataText(value)).replace(/</g, "\\u003c")
   );
   eleventyConfig.addFilter("metadata_html", escapeHtmlText);
+  eleventyConfig.addFilter("image_dimension", value => {
+    if (!Number.isSafeInteger(value) || value <= 0) {
+      throw new TypeError("Image dimensions must be positive integers.");
+    }
+    return String(value);
+  });
   eleventyConfig.addFilter("heading_html", value => escapeHtmlText(value).replace(/\u00a0/g, "&nbsp;"));
   eleventyConfig.addFilter("title_metadata", value =>
     metadataText(value).replace(/\s+/gu, " ").trim().replace(/–/gu, "-")
   );
-  eleventyConfig.addFilter("canonical_page_url", (pageUrl, base) => {
-    if (typeof pageUrl !== "string" || !pageUrl.startsWith("/") || pageUrl.startsWith("//") || /[?#]/.test(pageUrl)) {
-      throw new TypeError("Page URL must be an absolute path without a query or fragment.");
+  eleventyConfig.addFilter("canonical_path_url", (urlPath, base) => {
+    if (typeof urlPath !== "string" || !urlPath.startsWith("/") || urlPath.startsWith("//") || /[?#]/.test(urlPath)) {
+      throw new TypeError("URL path must be absolute, without a query or fragment.");
     }
     const root = new URL(metadataText(base));
     if (!["http:", "https:"].includes(root.protocol) || root.username || root.password ||
         root.search || root.hash || !root.pathname.endsWith("/")) {
       throw new TypeError("Canonical base URL must be an HTTP(S) URL ending in /, without credentials, query, or fragment.");
     }
-    const result = new URL(pageUrl.slice(1), root);
+    const result = new URL(urlPath.slice(1), root);
     if (result.origin !== root.origin || !result.pathname.startsWith(root.pathname)) {
-      throw new Error("Page URL must remain within the canonical base URL.");
+      throw new Error("URL path must remain within the canonical base URL.");
     }
     return result.href;
   });

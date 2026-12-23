@@ -8,7 +8,8 @@
     "test": "node --test ../agent-scripts/test_2019_template.js && python3 -B -m unittest discover -s ../agent-scripts -p test_preview_2019.py"
   },
   "devDependencies": {
-    "@11ty/eleventy": "3.2.0"
+    "@11ty/eleventy": "3.2.0",
+    "image-dimensions": "2.6.0"
   },
   "engines": {
     "node": ">=18"

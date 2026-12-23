@@ -21,8 +21,20 @@ function installVerifier(fixture, originals) {
     const destination = path.join(fixture, "_site", page);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.writeFileSync(destination, content);
+    const image = content.match(/<meta property="og:image" content="([^"]*)">/);
+    if (image && new URL(image[1]).search) {
+      const relative = new URL(image[1]).pathname.replace(/^\/archive\/gov40\//, "");
+      const asset = path.join(fixture, "_site", relative);
+      fs.mkdirSync(path.dirname(asset), { recursive: true });
+      fs.copyFileSync(path.join(root, "_site", relative), asset);
+    }
   }
-  return () => spawnSync(process.execPath, [verifier], { cwd: fixture, encoding: "utf8" });
+  return () => spawnSync(process.execPath, [verifier], {
+    cwd: fixture,
+    encoding: "utf8",
+    env: { ...process.env, NODE_PATH: [path.join(root, "prototype-2019/node_modules"), process.env.NODE_PATH]
+      .filter(Boolean).join(path.delimiter) },
+  });
 }
 
 test("page sources build independently, retain literal content, and use shared templates", t => {
@@ -260,6 +272,10 @@ test("canonical page URLs use the shared base without changing unrelated URLs", 
     pages[0],
     pages[1],
     "2019/01/31/asylum-seekers-and-refugees/index.html",
+    pages[2],
+    "2019/06/05/governor-newsom-issues-executive-order-to-support-schools-impacted-by-wildfires/index.html",
+    "2019/06/09/statement-on-budget-conference-committee/index.html",
+    "2019/12/13/governor-newsom-announces-appointments-17/index.html",
   ];
   const originals = new Map();
   for (const page of urlPages) {
@@ -280,6 +296,22 @@ test("canonical page URLs use the shared base without changing unrelated URLs", 
     for (const page of urlPages) {
       const output = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
       const expected = new URL(page.replace(/index\.html$/, ""), base).href;
+      const originalImage = originals.get(page).match(/<meta property="og:image" content="([^"]*)">/)[1];
+      const imagePath = new URL(originalImage).pathname.replace(/^\/archive\/gov40\//, "");
+      const image = new URL(imagePath, base).href;
+      assert.ok(output.includes(`<meta property="og:image" content="${image}">`));
+      assert.ok(output.includes(`<meta name="twitter:image" content="${image}">`));
+      for (const [attribute, name] of [["property", "og:image:alt"], ["name", "twitter:image:alt"]]) {
+        const pattern = new RegExp(`<meta ${attribute}="${name}" content="[^"]*">`);
+        assert.equal(output.match(pattern)?.[0], originals.get(page).match(pattern)?.[0]);
+      }
+      if (page.includes("support-schools-impacted-by-wildfires")) {
+        assert.doesNotMatch(output, /<meta property="og:image:(?:width|height|alt)"/);
+      }
+      if (page === pages[2]) {
+        assert.ok(output.includes('<meta property="og:image:width" content="4281">'));
+        assert.ok(output.includes('<meta property="og:image:height" content="2843">'));
+      }
       const canonical = [...output.matchAll(/<link rel="canonical" href="([^"]*)">/g)];
       assert.equal(canonical.length, 1);
       assert.equal(canonical[0][1], expected);
@@ -333,6 +365,52 @@ test("canonical page URLs use the shared base without changing unrelated URLs", 
   assert.notEqual(result.status, 0);
   assert.match(result.stderr + result.stdout, /differing pages/);
   fs.writeFileSync(articleOutput, output);
+
+  const resizedOutput = path.join(fixture, ".preview-2019", pages[2]);
+  const resized = fs.readFileSync(resizedOutput, "utf8");
+  fs.writeFileSync(resizedOutput, resized.replace('og:image:width" content="4281"', 'og:image:width" content="1"'));
+  result = verify();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /differing pages/);
+  fs.writeFileSync(resizedOutput, resized);
+
+  const imagePages = [pages[2], urlPages[6]];
+  const templateSources = new Map();
+  for (const page of imagePages) {
+    const template = path.join(fixture, "pages", page.replace(/\.html$/, ".liquid"));
+    const source = fs.readFileSync(template, "utf8");
+    templateSources.set(template, source);
+    fs.writeFileSync(template, source
+      .replace(/^image_path: .*$/m, 'image_path: "/wp-content/uploads/a&b.jpg"')
+      .replace(/^image_alt: .*$/m, `image_alt: ${JSON.stringify('A "quote" & <tag>')}`)
+      .replace(/^image_width: .*$/m, "image_width: 640")
+      .replace(/^image_height: .*$/m, "image_height: 480"));
+  }
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const page of imagePages) {
+    const edited = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
+    const image = `${changedBase}wp-content/uploads/a&amp;b.jpg`;
+    assert.ok(edited.includes(`<meta property="og:image" content="${image}">`));
+    assert.ok(edited.includes(`<meta name="twitter:image" content="${image}">`));
+    assert.ok(edited.includes('<meta property="og:image:width" content="640">'));
+    assert.ok(edited.includes('<meta property="og:image:height" content="480">'));
+    for (const tag of ['property="og:image:alt"', 'name="twitter:image:alt"']) {
+      assert.ok(edited.includes(`<meta ${tag} content="A &quot;quote&quot; &amp; &lt;tag&gt;">`));
+    }
+  }
+  const editedTemplate = path.join(fixture, "pages", pages[2].replace(/\.html$/, ".liquid"));
+  fs.writeFileSync(editedTemplate, templateSources.get(editedTemplate).replace(/^image_width: .*$/m, "image_width: 0"));
+  result = build();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /Image dimensions must be positive integers/);
+
+  fs.writeFileSync(editedTemplate, templateSources.get(editedTemplate)
+    .replace(/^image_path: .*$/m, 'image_path: "//outside.example/image.jpg"'));
+  result = build();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /URL path must be absolute/);
+  fs.writeFileSync(editedTemplate, templateSources.get(editedTemplate));
 
   fs.writeFileSync(siteFile, JSON.stringify({ ...site, canonicalBaseUrl: "https://canonical.example.test/missing-slash" }));
   result = build();

@@ -1,9 +1,13 @@
 const fs = require("node:fs");
+const { createRequire } = require("node:module");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 
 const source = path.resolve(__dirname, "../_site/2019");
 const output = path.resolve(__dirname, "../.preview-2019/2019");
 const { canonicalBaseUrl } = require("../prototype-2019/_data/site.json");
+const imageDimensions = new Map();
+let imageDimensionsFromData;
 
 function htmlFiles(directory, relative = "") {
   return fs.readdirSync(path.join(directory, relative), { withFileTypes: true })
@@ -100,6 +104,36 @@ function normalizeTitleMetadata(html, file) {
   return html;
 }
 
+function normalizeImageMetadata(html, file) {
+  const match = html.match(/<meta property="og:image" content="([^"]*)">/);
+  if (!match) throw new Error(`Missing Open Graph image in ${file}`);
+  const original = new URL(match[1]);
+  const prefix = "/archive/gov40/";
+  if (original.origin !== "https://www.archive.gov.ca.gov" || !original.pathname.startsWith(prefix) ||
+      original.hash || (original.search && original.search !== "?resize=2880,1800")) {
+    throw new Error(`Unexpected archived image URL in ${file}: ${match[1]}`);
+  }
+  const relative = original.pathname.slice(prefix.length);
+  const image = new URL(relative, canonicalBaseUrl).href
+    .replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  html = replaceOnce(html, match[0], `<meta property="og:image" content="${image}">`, file);
+  html = replaceOnce(html, `<meta name="twitter:image" content="${match[1]}">`,
+    `<meta name="twitter:image" content="${image}">`, file);
+  if (original.search) {
+    const imageRoot = path.resolve(__dirname, "../_site");
+    const imageFile = path.resolve(imageRoot, decodeURIComponent(relative));
+    if (!imageFile.startsWith(imageRoot + path.sep)) throw new Error(`Invalid image path in ${file}`);
+    if (!imageDimensions.has(imageFile)) imageDimensions.set(imageFile, imageDimensionsFromData(fs.readFileSync(imageFile)));
+    const { width, height } = imageDimensions.get(imageFile) ?? {};
+    if (!width || !height) throw new Error(`Missing image dimensions in ${file}`);
+    html = replaceOnce(html, '<meta property="og:image:width" content="2880">',
+      `<meta property="og:image:width" content="${width}">`, file);
+    html = replaceOnce(html, '<meta property="og:image:height" content="1800">',
+      `<meta property="og:image:height" content="${height}">`, file);
+  }
+  return html;
+}
+
 function removeArchiveComments(html, file) {
   for (const pattern of [
     /^<!-- The SEO Framework by Sybre Waaijer -->\r?\n/gm,
@@ -115,11 +149,13 @@ function removeArchiveComments(html, file) {
 function expectedArchive(file) {
   const original = fs.readFileSync(path.join(source, file), "utf8");
   return Buffer.from(removeArchiveComments(
-    normalizeTitleMetadata(normalizeArchiveUrls(original, file), file), file,
+    normalizeImageMetadata(normalizeTitleMetadata(normalizeArchiveUrls(original, file), file), file), file,
   ), "utf8");
 }
 
-try {
+async function main() {
+  const requireFromPrototype = createRequire(path.resolve(__dirname, "../prototype-2019/package.json"));
+  ({ imageDimensionsFromData } = await import(pathToFileURL(requireFromPrototype.resolve("image-dimensions")).href));
   const originals = htmlFiles(source).sort();
   const generated = htmlFiles(output).sort();
   if (!originals.length) throw new Error("No 2019 source HTML found.");
@@ -137,7 +173,9 @@ try {
   } else {
     console.log(`All ${originals.length} generated 2019 pages match the archive with the intended changes.`);
   }
-} catch (error) {
+}
+
+main().catch(error => {
   console.error(`Verification failed: ${error.message}`);
   process.exitCode = 1;
-}
+});

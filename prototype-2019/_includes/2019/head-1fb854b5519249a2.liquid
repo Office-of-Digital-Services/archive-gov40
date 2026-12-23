@@ -1,5 +1,5 @@
-{% raw %}<meta property="og:image" content="https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2019/02/GovernorSeal.png">
-<meta property="og:image:width" content="900">
-<meta property="og:image:height" content="600">
-<meta property="og:image:alt" content="GovernorSeal.">
+{% raw %}<meta property="og:image" content="{% endraw %}{{ image_url | metadata_attribute }}{% raw %}">
+<meta property="og:image:width" content="{% endraw %}{{ image_width | image_dimension }}{% raw %}">
+<meta property="og:image:height" content="{% endraw %}{{ image_height | image_dimension }}{% raw %}">
+<meta property="og:image:alt" content="{% endraw %}{{ image_alt | metadata_attribute }}{% raw %}">
 {% endraw %}

@@ -64,8 +64,9 @@ The canonical base URL is configured once in
 [`prototype-2019/_data/site.json`](prototype-2019/_data/site.json); keep its
 trailing slash. The page's permalink supplies the remaining path. Canonical
 links, Open Graph URLs, page-specific JSON-LD URLs, and oEmbed target parameters
-use that combined URL. Archive-listing pages also receive a canonical link.
-Untemplated pages are copied unchanged.
+use that combined URL. Preview image URLs also use the base URL.
+Archive-listing pages also receive a canonical link. Untemplated pages are
+copied unchanged.
 
 The oEmbed service endpoint itself still points to the original WordPress
 site; it may not recognize the new archive URLs and has not been verified.
@@ -83,6 +84,19 @@ up to 160 Unicode code points, ending at a word boundary when possible, and
 adding `…` only when truncated. An explicit short description is not truncated.
 When editing a page with an explicit `short_description`, update or remove
 that override if the description changes.
+
+Each page's `image_path` supplies both social preview image URLs. It is an
+absolute path without a query string, appended to the configured canonical
+base (including any base path). Where present, `image_alt` supplies both alt
+tags, and `image_width` and `image_height` are positive integer pixel
+dimensions. Some historical pages lack alt or dimension tags; adding a field
+to one of those pages also requires adding the corresponding tag to its
+template. Resize query parameters were removed, and dimensions for those
+images now match the stored files.
+The image used by six pages at `wp-content/uploads/2018/11/slider-1024x683.jpg`
+was restored from an [Internet Archive capture](https://web.archive.org/web/20190108200112id_/https://www.gov.ca.gov/wp-content/uploads/2018/11/slider-1024x683.jpg)
+of the original site.
+
 The editable [header](prototype-2019/_includes/header.liquid) and
 [footer](prototype-2019/_includes/footer.liquid) are shared; their `root`
 variable preserves existing relative links. The
@@ -99,11 +113,12 @@ raw block.
 the initial sources were made; it refuses to overwrite existing sources.
 
 Verification compares every 2019 output page byte-for-byte with the archive
-after applying the intended canonical URL and title-metadata changes and
-removing HTML comments. This is stricter than visual or whitespace-insensitive
-comparison and will report other intentional edits too. Copied pages outside
-2019 are not included in that comparison. If a source page is removed, the
-build reports its stale generated page for review rather than deleting it.
+after applying the intended canonical URL, title, and preview-image metadata
+changes and removing HTML comments. This is stricter than visual or
+whitespace-insensitive comparison and will report other intentional edits too.
+Copied pages outside 2019 are not included in that comparison. If a source
+page is removed, the build reports its stale generated page for review rather
+than deleting it.
 
 Merging to the `dev` or `main` branch automatically deploys changes.
 
