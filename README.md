@@ -134,10 +134,19 @@ is also shared with a fourth footer variant. Verification permits changes to
 blank lines at selected footer script boundaries, but still checks whitespace
 inside scripts, styles, preformatted content, and visible text.
 
+The [opening head fragment](prototype-2019/_includes/2019/head-966048cfbf922c12.liquid)
+uses `omit_html_height` to preserve pages without the inline height style.
+Its historical icon URLs remain unchanged.
+The [navigation styles](prototype-2019/_includes/2019/head-navigation-styles.liquid)
+also contain the shared viewport and Feedzy styles used by all 2019 pages.
 The [article head](prototype-2019/_includes/2019/head-article-common.liquid)
 preserves an optional historical CSS block, and the
 [archive head](prototype-2019/_includes/2019/head-archive-common.liquid)
-preserves each variant's stylesheet version.
+preserves each variant's stylesheet version. The
+[closing head fragment](prototype-2019/_includes/2019/head-45da1204f01746f5.liquid)
+uses `critical_style_variant` for the empty critical style tag and
+`omit_translation_assets` to omit the Google Translate assets independently.
+Its `stylesheet_version` parameter preserves the historical stylesheet version.
 
 Topic-cloud accessibility counts in 2019 templates come from
 [`topic-counts.json`](prototype-2019/_data/topic-counts.json). They use the

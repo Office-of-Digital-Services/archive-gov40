@@ -445,6 +445,98 @@ test("shared head variants preserve CSS and stylesheet versions", t => {
   }
 });
 
+test("shared head styles preserve closing head variants", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-head-close-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const selected = [
+    "2019/06/12/governor-newsom-statement-on-death-of-los-angeles-police-officer/index.html",
+    pages[2],
+    "2019/12/04/governor-newsom-and-governors-from-baja-california-states-re-establish-commission-of-the-californias/index.html",
+    "2019/12/13/governor-newsom-announces-appointments-17/index.html",
+    "2019/07/24/governor-gavin-newsom-signs-bill-creating-safe-drinking-water-fund/index.html",
+    "2019/11/page/2/index.html",
+  ];
+  const archived = new Map();
+  for (const page of selected) {
+    const destination = path.join(fixture, "pages", page.replace(/\.html$/, ".liquid"));
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", page.replace(/\.html$/, ".liquid")), destination);
+    archived.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [cli, "--config=eleventy.config.js", "--quiet"], {
+    cwd: path.join(fixture, "prototype-2019"), encoding: "utf8",
+  });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  result = installVerifier(fixture, archived)();
+  assert.equal(result.status, 0, result.stderr);
+  const outputs = selected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+  const heads = outputs.map(output => output.split("</head>")[0]);
+  assert.match(heads[0], /<html class="no-js" lang="en"><head>/);
+  assert.match(heads[1], /<html class="no-js" lang="en" style="height: 100%;"><head>/);
+  assert.match(heads[0], /<style id="et-critical-inline-css"><\/style>/);
+  assert.doesNotMatch(heads[0], /translate_http/);
+  assert.doesNotMatch(heads[1], /id="et-critical-inline-css"/);
+  assert.match(heads[1], /https:\/\/www\.gstatic\.com\/_\/translate_http\//);
+  assert.match(heads[1], /https:\/\/translate\.googleapis\.com\/_\/translate_http\//);
+  assert.match(heads[2], /<style id="et-critical-inline-css"><\/style>/);
+  assert.match(heads[2], /https:\/\/www\.gstatic\.com\/_\/translate_http\//);
+  assert.match(heads[2], /https:\/\/translate\.googleapis\.com\/_\/translate_http\//);
+  assert.match(heads[1], /et-divi-customizer-global\.min\.51f95fbecee0\.css\?ver=1796948584/);
+  assert.match(heads[3], /et-divi-customizer-global\.min\.51f95fbecee0\.css\?ver=1796952591/);
+  assert.doesNotMatch(heads[3], /id="et-critical-inline-css"/);
+  assert.match(heads[3], /https:\/\/www\.gstatic\.com\/_\/translate_http\//);
+
+  const shared = path.join(fixture, "prototype-2019/_includes/2019/head-navigation-styles.liquid");
+  const source = fs.readFileSync(shared, "utf8");
+  const before = ".feedzy-rss-link-icon:after";
+  const after = ".prototype-rss-link-icon:after";
+  assert.equal(source.split(before).length, 2);
+  fs.writeFileSync(shared, source.replace(before, after));
+  const opening = path.join(fixture, "prototype-2019/_includes/2019/head-966048cfbf922c12.liquid");
+  const openingSource = fs.readFileSync(opening, "utf8");
+  const openingBefore = '<meta name="Author" content="State of California">';
+  const openingAfter = '<meta name="Author" content="Prototype">';
+  assert.equal(openingSource.split(openingBefore).length, 2);
+  fs.writeFileSync(opening, openingSource.replace(openingBefore, openingAfter));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
+      outputs[index].replace(before, after).replace(openingBefore, openingAfter));
+  }
+
+  const closing = path.join(fixture, "prototype-2019/_includes/2019/head-45da1204f01746f5.liquid");
+  const closingSource = fs.readFileSync(closing, "utf8");
+  const closingBefore = 'id="fit-vids-style"';
+  const closingAfter = 'id="prototype-fit-vids-style"';
+  assert.equal(closingSource.split(closingBefore).length, 2);
+  fs.writeFileSync(closing, closingSource.replace(closingBefore, closingAfter));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    let expected = outputs[index].replace(before, after).replace(openingBefore, openingAfter);
+    if (index < 4) expected = expected.replace(closingBefore, closingAfter);
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"), expected);
+  }
+
+  const page = path.join(fixture, "pages", selected[1].replace(/\.html$/, ".liquid"));
+  const pageSource = fs.readFileSync(page, "utf8");
+  const render = '{% render "2019/head-45da1204f01746f5.liquid" %}';
+  assert.equal(pageSource.split(render).length, 2);
+  fs.writeFileSync(page, pageSource.replace(render,
+    '{% render "2019/head-45da1204f01746f5.liquid", omit_translation_assets: true %}'));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  const head = fs.readFileSync(path.join(fixture, ".preview-2019", selected[1]), "utf8").split("</head>")[0];
+  assert.doesNotMatch(head, /id="et-critical-inline-css"|translate_http/);
+  assert.match(head, /id="prototype-fit-vids-style"/);
+});
+
 test("topic counts are shared across sidebar variants", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-topics-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
