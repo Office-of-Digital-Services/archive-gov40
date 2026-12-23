@@ -198,6 +198,62 @@ test("navigation links resolve from each page while non-navigation URLs stay unc
   assert.notEqual(result.status, 0);
 });
 
+test("shared footer retains variant scripts and their order", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-footer-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const selected = ["2019/01/page/6/index.html", pages[2]];
+  const archived = new Map();
+  for (const page of selected) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+    archived.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [cli, "--config=eleventy.config.js", "--quiet"], {
+    cwd: path.join(fixture, "prototype-2019"), encoding: "utf8",
+  });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  result = installVerifier(fixture, archived)();
+  assert.equal(result.status, 0, result.stderr);
+  const outputs = selected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+  const ids = [
+    ["magnific-popup-js", "easypiechart-js", "salvattore-js", "caweb-module-extension-frontend-bundle-js",
+      "caweb-external-custom-2-scripts-js", "caweb-external-custom-4-scripts-js"],
+    ["divi-custom-script-js", "fitvids-js", "caweb-module-extension-frontend-bundle-js",
+      "caweb-external-custom-2-scripts-js", "caweb-external-custom-3-scripts-js",
+      "caweb-external-custom-4-scripts-js"],
+  ];
+  for (const [index, output] of outputs.entries()) {
+    let previous = -1;
+    for (const id of ids[index]) {
+      const position = output.indexOf(`<script id="${id}"`);
+      assert.ok(position > previous, `${id} must be present in order`);
+      previous = position;
+    }
+  }
+  assert.doesNotMatch(outputs[0], /id="caweb-external-custom-3-scripts-js"/);
+  assert.match(outputs[1], /var et_pb_box_shadow_elements = \[\];\n\/\/# sourceURL=divi-custom-script-js-extra\n<\/script>/);
+
+  const shared = path.join(fixture, "prototype-2019/_includes/2019/footer-common-scripts.liquid");
+  const original = fs.readFileSync(shared, "utf8");
+  const before = 'id="caweb-service-tiles-script-js"';
+  const after = 'id="prototype-service-tiles-script-js"';
+  assert.equal(original.split(before).length, 2);
+  fs.writeFileSync(shared, original.replace(before, after));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
+      outputs[index].replace(before, after));
+  }
+});
+
 test("topic counts are shared across sidebar variants", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-topics-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));

@@ -124,6 +124,11 @@ sources for review. Check remaining fragment usage before changing one.
 Fragment names include a content identifier from extraction; they are not
 recalculated during builds.
 
+The [shared footer scripts](prototype-2019/_includes/2019/footer-common-scripts.liquid)
+are used by two footer variants. The `category_archives` parameter retains an
+additional historical script where it was present; each variant keeps its own
+opening scripts.
+
 Topic-cloud accessibility counts in 2019 templates come from
 [`topic-counts.json`](prototype-2019/_data/topic-counts.json). They use the
 highest values found in the existing archive; update this file when final
