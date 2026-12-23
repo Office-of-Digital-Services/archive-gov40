@@ -53,8 +53,17 @@ test("page sources build independently, retain literal content, and use shared t
   assert.equal(result.status, 0, result.stderr);
   const originals = new Map();
   for (const page of pages) {
-    originals.set(page, fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+    const output = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
+    assert.match(archived.get(page), /The SEO Framework by Sybre Waaijer/);
+    assert.doesNotMatch(output, /<!--/);
+    originals.set(page, output);
   }
+
+  const generated = path.join(fixture, ".preview-2019", pages[0]);
+  fs.writeFileSync(generated, `<!-- Google Tag Manager (noscript) -->\n${originals.get(pages[0])}`);
+  result = verify();
+  assert.notEqual(result.status, 0);
+  fs.writeFileSync(generated, originals.get(pages[0]));
 
   const changedPage = path.join(fixture, "pages", pages[0].replace(/\.html$/, ".liquid"));
   const literal = "<!-- {{ literal }} {% if literal %} -->\n";

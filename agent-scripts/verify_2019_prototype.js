@@ -100,9 +100,23 @@ function normalizeTitleMetadata(html, file) {
   return html;
 }
 
+function removeArchiveComments(html, file) {
+  for (const pattern of [
+    /^<!-- The SEO Framework by Sybre Waaijer -->\r?\n/gm,
+    /^<!-- \/ The SEO Framework by Sybre Waaijer \| [\d.]+ms meta \| [\d.]+ms boot -->\r?\n/gm,
+  ]) {
+    const matches = [...html.matchAll(pattern)];
+    if (matches.length !== 1) throw new Error(`Unexpected SEO Framework comments in ${file}`);
+    html = replaceOnce(html, matches[0][0], "", file);
+  }
+  return html.replace(/<!--[\s\S]*?-->/g, "");
+}
+
 function expectedArchive(file) {
   const original = fs.readFileSync(path.join(source, file), "utf8");
-  return Buffer.from(normalizeTitleMetadata(normalizeArchiveUrls(original, file), file), "utf8");
+  return Buffer.from(removeArchiveComments(
+    normalizeTitleMetadata(normalizeArchiveUrls(original, file), file), file,
+  ), "utf8");
 }
 
 try {
@@ -121,7 +135,7 @@ try {
     differences.slice(0, 20).forEach(file => console.error(`  ${file}`));
     process.exitCode = 1;
   } else {
-    console.log(`All ${originals.length} generated 2019 pages match the archive with the intended metadata changes.`);
+    console.log(`All ${originals.length} generated 2019 pages match the archive with the intended changes.`);
   }
 } catch (error) {
   console.error(`Verification failed: ${error.message}`);

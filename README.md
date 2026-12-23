@@ -99,11 +99,11 @@ raw block.
 the initial sources were made; it refuses to overwrite existing sources.
 
 Verification compares every 2019 output page byte-for-byte with the archive
-after applying the intended canonical URL and title-metadata changes. This is
-stricter than visual or whitespace-insensitive comparison and will report
-other intentional edits too. Copied pages outside 2019 are not included in
-that comparison. If a source page is removed, the build reports its stale
-generated page for review rather than deleting it.
+after applying the intended canonical URL and title-metadata changes and
+removing HTML comments. This is stricter than visual or whitespace-insensitive
+comparison and will report other intentional edits too. Copied pages outside
+2019 are not included in that comparison. If a source page is removed, the
+build reports its stale generated page for review rather than deleting it.
 
 Merging to the `dev` or `main` branch automatically deploys changes.
 
