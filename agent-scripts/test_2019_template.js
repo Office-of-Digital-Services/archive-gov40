@@ -106,6 +106,11 @@ test("page sources build independently, retain literal content, and use shared t
     assert.doesNotMatch(output, /<!--/);
     originals.set(page, output);
   }
+  for (const page of pages.slice(0, 2)) {
+    const output = originals.get(page);
+    assert.match(output, /id="dashicons-css" href="\/wp-includes\/css\/dashicons\.min\.css\?ver=7\.1\.5"/);
+    assert.match(output, /id="jquery-core-js" src="\/wp-includes\/js\/jquery\/jquery\.min\.js\?ver=3\.7\.1"/);
+  }
 
   const formattedPage = path.join(fixture, "pages", pages[0].replace(/\.html$/, ".liquid"));
   const originalSource = fs.readFileSync(formattedPage, "utf8");
