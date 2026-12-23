@@ -60,6 +60,22 @@ the build fails if both sources target the same output page.
 
 Each page source follows its URL's folder structure and contains its own
 `<main>` content, page-specific metadata, and other page-specific markup.
+The canonical base URL is configured once in
+[`prototype-2019/_data/site.json`](prototype-2019/_data/site.json); keep its
+trailing slash. The page's permalink supplies the remaining path. Canonical
+links, Open Graph URLs, page-specific JSON-LD URLs, and oEmbed target parameters
+use that combined URL. Archive-listing pages also receive a canonical link.
+Untemplated pages are copied unchanged.
+
+The oEmbed service endpoint itself still points to the original WordPress
+site; it may not recognize the new archive URLs and has not been verified.
+Other historical site-wide URLs are unchanged.
+
+The `title` field supplies the visible article heading and the title metadata.
+Title metadata uses normal spaces, replaces en dashes (`–`) with hyphens, and
+adds ` | Governor of California`. Article breadcrumbs use the same normalized
+title without the suffix; archive-page breadcrumbs remain separate. Some
+titles use the YAML escape `\u00a0` to preserve nonbreaking spaces in headings.
 For pages with descriptions, `description` supplies the Open Graph and Twitter
 values. `short_description`, when present, supplies the standard and JSON-LD
 descriptions. Otherwise the shorter value is derived from `description`, using
@@ -82,9 +98,10 @@ raw block.
 [The extraction script](agent-scripts/migrate_2019_templates.py) records how
 the initial sources were made; it refuses to overwrite existing sources.
 
-Verification compares every 2019 output page byte-for-byte with the archive.
-This is stricter than visual or whitespace-insensitive comparison and will
-report intentional edits too. Copied pages outside 2019 are not included in
+Verification compares every 2019 output page byte-for-byte with the archive
+after applying the intended canonical URL and title-metadata changes. This is
+stricter than visual or whitespace-insensitive comparison and will report
+other intentional edits too. Copied pages outside 2019 are not included in
 that comparison. If a source page is removed, the build reports its stale
 generated page for review rather than deleting it.
 

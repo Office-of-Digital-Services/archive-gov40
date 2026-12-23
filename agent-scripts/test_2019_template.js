@@ -13,6 +13,18 @@ const pages = [
   "2019/01/07/executive-actions-on-emergency-preparedness/index.html",
 ];
 
+function installVerifier(fixture, originals) {
+  const verifier = path.join(fixture, "agent-scripts/verify_2019_prototype.js");
+  fs.mkdirSync(path.dirname(verifier), { recursive: true });
+  fs.copyFileSync(path.join(root, "agent-scripts/verify_2019_prototype.js"), verifier);
+  for (const [page, content] of originals) {
+    const destination = path.join(fixture, "_site", page);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, content);
+  }
+  return () => spawnSync(process.execPath, [verifier], { cwd: fixture, encoding: "utf8" });
+}
+
 test("page sources build independently, retain literal content, and use shared templates", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-2019-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
@@ -21,13 +33,13 @@ test("page sources build independently, retain literal content, and use shared t
     filter: source => path.basename(source) !== "node_modules",
   });
 
-  const originals = new Map();
+  const archived = new Map();
   for (const page of pages) {
     const source = page.replace(/\.html$/, ".liquid");
     const destination = path.join(fixture, "pages", source);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     fs.copyFileSync(path.join(root, "pages", source), destination);
-    originals.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+    archived.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
   }
   assert.equal(fs.existsSync(path.join(fixture, "_site")), false);
 
@@ -36,8 +48,12 @@ test("page sources build independently, retain literal content, and use shared t
   ], { cwd: path.join(fixture, "prototype-2019"), encoding: "utf8" });
   let result = build();
   assert.equal(result.status, 0, result.stderr);
+  const verify = installVerifier(fixture, archived);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+  const originals = new Map();
   for (const page of pages) {
-    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"), originals.get(page));
+    originals.set(page, fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
   }
 
   const changedPage = path.join(fixture, "pages", pages[0].replace(/\.html$/, ".liquid"));
@@ -221,5 +237,180 @@ test("description defaults and overrides are rendered safely", t => {
     cli, "--config=eleventy.config.js", "--quiet",
   ], { cwd: path.join(fixture, "prototype-2019"), encoding: "utf8" });
   assert.notEqual(invalid.status, 0);
-  assert.match(invalid.stderr + invalid.stdout, /Description must be a string/);
+  assert.match(invalid.stderr + invalid.stdout, /Metadata must be a string/);
+});
+
+test("canonical page URLs use the shared base without changing unrelated URLs", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-urls-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const urlPages = [
+    pages[0],
+    pages[1],
+    "2019/01/31/asylum-seekers-and-refugees/index.html",
+  ];
+  const originals = new Map();
+  for (const page of urlPages) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+    originals.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  assert.equal(fs.existsSync(path.join(fixture, "_site")), false);
+  const build = () => spawnSync(process.execPath, [
+    cli, "--config=eleventy.config.js", "--quiet",
+  ], { cwd: path.join(fixture, "prototype-2019"), encoding: "utf8" });
+  const siteFile = path.join(fixture, "prototype-2019/_data/site.json");
+  const site = JSON.parse(fs.readFileSync(siteFile, "utf8"));
+
+  function checkUrls(base) {
+    for (const page of urlPages) {
+      const output = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
+      const expected = new URL(page.replace(/index\.html$/, ""), base).href;
+      const canonical = [...output.matchAll(/<link rel="canonical" href="([^"]*)">/g)];
+      assert.equal(canonical.length, 1);
+      assert.equal(canonical[0][1], expected);
+      assert.ok(output.includes(`<meta property="og:url" content="${expected}">`));
+      const script = output.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+      const graph = JSON.parse(script)["@graph"];
+      const schema = graph.find(item => item["@type"] === "WebPage" || item["@type"] === "CollectionPage");
+      assert.equal(schema["@id"], expected);
+      assert.equal(schema.url, expected);
+      const website = graph.find(item => item["@type"] === "WebSite");
+      assert.equal(website.url, "https://www.gov.ca.gov/");
+      const embeds = [...output.matchAll(/<link rel="alternate" title="oEmbed \((JSON|XML)\)"[^>]*href="([^"]*)">/g)];
+      if (schema["@type"] === "WebPage") {
+        assert.equal(schema.potentialAction.target, expected);
+        assert.equal(embeds.length, 2);
+        for (const [, format, href] of embeds) {
+          const url = new URL(href.replace(/&amp;/g, "&"));
+          assert.equal(url.origin + url.pathname, "https://www.gov.ca.gov/wp-json/oembed/1.0/embed");
+          assert.equal(url.searchParams.get("url"), expected);
+          if (format === "XML") assert.equal(url.searchParams.get("format"), "xml");
+        }
+      } else {
+        assert.equal(embeds.length, 0);
+      }
+    }
+  }
+
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  checkUrls(site.canonicalBaseUrl);
+  const verify = installVerifier(fixture, originals);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+
+  const changedBase = "https://canonical.example.test/archive/gov40/";
+  fs.writeFileSync(siteFile, JSON.stringify({ ...site, canonicalBaseUrl: changedBase }));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  checkUrls(changedBase);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+
+  const articleOutput = path.join(fixture, ".preview-2019", urlPages[2]);
+  const output = fs.readFileSync(articleOutput, "utf8");
+  const expected = new URL(urlPages[2].replace(/index\.html$/, ""), changedBase).href;
+  fs.writeFileSync(articleOutput, output.replace(
+    `<meta property="og:url" content="${expected}">`,
+    '<meta property="og:url" content="https://incorrect.example/">',
+  ));
+  result = verify();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /differing pages/);
+  fs.writeFileSync(articleOutput, output);
+
+  fs.writeFileSync(siteFile, JSON.stringify({ ...site, canonicalBaseUrl: "https://canonical.example.test/missing-slash" }));
+  result = build();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /Canonical base URL must be an HTTP/);
+});
+
+test("titles retain headings while metadata normalizes en dashes", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-titles-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const titlePages = [
+    "2019/08/20/governor-newsom-announces-appointments-8-20-19-1/index.html",
+    "2019/08/20/governor-newsom-announces-appointments-8-20-19-2/index.html",
+    "2019/10/07/tomorrow-governor-gavin-newsom-launches-statewide-rent-and-housing-tour-in-oakland-with-signing-of-ab-1482-nations-strongest-statewide-renter-protections/index.html",
+    pages[0],
+  ];
+  const originals = new Map();
+  for (const page of titlePages) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+    originals.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [
+    cli, "--config=eleventy.config.js", "--quiet",
+  ], { cwd: path.join(fixture, "prototype-2019"), encoding: "utf8" });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+
+  const changed = titlePages[2];
+  const original = originals.get(changed);
+  const outputPath = path.join(fixture, ".preview-2019", changed);
+  const output = fs.readFileSync(outputPath, "utf8");
+  const heading = original.match(/<h1 class="page-title">([\s\S]*?)<\/h1>/)[0];
+  assert.ok(output.includes(heading));
+  const oldTitle = original.match(/<title>([\s\S]*?)<\/title>/)[1];
+  assert.ok(oldTitle.includes("–"));
+  const normalizedTitle = oldTitle.replace(/–/g, "-");
+  assert.ok(output.includes(`<title>${normalizedTitle}</title>`));
+  assert.ok(output.includes(`<meta property="og:title" content="${normalizedTitle}">`));
+  assert.ok(output.includes(`<meta name="twitter:title" content="${normalizedTitle}">`));
+  const changedScript = output.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  const changedSchema = JSON.parse(changedScript)["@graph"].find(item => item["@type"] === "WebPage");
+  assert.equal(changedSchema.name, normalizedTitle);
+  assert.equal(changedSchema.breadcrumb.itemListElement.at(-1).name,
+    normalizedTitle.replace(/ \| Governor of California$/, ""));
+
+  const verify = installVerifier(fixture, originals);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+  fs.writeFileSync(outputPath, output.replace(heading, heading.replace("–", "-")));
+  result = verify();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /differing pages/);
+  fs.writeFileSync(outputPath, output);
+
+  const template = path.join(fixture, "pages", titlePages[0].replace(/\.html$/, ".liquid"));
+  const source = fs.readFileSync(template, "utf8");
+  const newTitle = 'A\u00a0Title – <unsafe> & "quotes"';
+  fs.writeFileSync(template, source.replace(/^title: .*$/m, () => `title: ${JSON.stringify(newTitle)}`));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  const edited = fs.readFileSync(path.join(fixture, ".preview-2019", titlePages[0]), "utf8");
+  assert.ok(edited.includes('<h1 class="page-title">A&nbsp;Title – &lt;unsafe&gt; &amp; "quotes"</h1>'));
+  assert.ok(edited.includes('<title>A Title - &lt;unsafe&gt; &amp; "quotes" | Governor of California</title>'));
+  const social = 'A Title - &lt;unsafe&gt; &amp; &quot;quotes&quot; | Governor of California';
+  assert.ok(edited.includes(`<meta property="og:title" content="${social}">`));
+  assert.ok(edited.includes(`<meta name="twitter:title" content="${social}">`));
+  const script = edited.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  assert.ok(script.includes("\\u003cunsafe>"));
+  const schema = JSON.parse(script)["@graph"].find(item => item["@type"] === "WebPage");
+  assert.equal(schema.name, 'A Title - <unsafe> & "quotes" | Governor of California');
+  assert.equal(schema.breadcrumb.itemListElement.at(-1).name, 'A Title - <unsafe> & "quotes"');
+
+  const archiveTemplate = path.join(fixture, "pages", titlePages[3].replace(/\.html$/, ".liquid"));
+  const archiveSource = fs.readFileSync(archiveTemplate, "utf8");
+  fs.writeFileSync(archiveTemplate, archiveSource.replace(/^title: .*$/m, 'title: "Custom – archive"'));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  const archiveOutput = fs.readFileSync(path.join(fixture, ".preview-2019", titlePages[3]), "utf8");
+  const archiveScript = archiveOutput.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  const archiveSchema = JSON.parse(archiveScript)["@graph"].find(item => item["@type"] === "CollectionPage");
+  assert.equal(archiveSchema.name, "Custom - archive | Governor of California");
+  assert.equal(archiveSchema.breadcrumb.itemListElement.at(-1).name, "January 2019");
 });

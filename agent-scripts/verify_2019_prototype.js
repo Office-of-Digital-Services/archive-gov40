@@ -3,6 +3,7 @@ const path = require("node:path");
 
 const source = path.resolve(__dirname, "../_site/2019");
 const output = path.resolve(__dirname, "../.preview-2019/2019");
+const { canonicalBaseUrl } = require("../prototype-2019/_data/site.json");
 
 function htmlFiles(directory, relative = "") {
   return fs.readdirSync(path.join(directory, relative), { withFileTypes: true })
@@ -14,6 +15,96 @@ function htmlFiles(directory, relative = "") {
     });
 }
 
+function replaceOnce(content, before, after, file) {
+  const index = content.indexOf(before);
+  if (index === -1 || content.indexOf(before, index + before.length) !== -1) {
+    throw new Error(`Unexpected archived metadata in ${file}: ${before.slice(0, 120)}`);
+  }
+  return content.slice(0, index) + after + content.slice(index + before.length);
+}
+
+function replaceCount(content, before, after, count, file) {
+  const parts = content.split(before);
+  if (parts.length !== count + 1) {
+    throw new Error(`Unexpected number of archived URL references in ${file}: ${before}`);
+  }
+  return parts.join(after);
+}
+
+function normalizeArchiveUrls(html, file) {
+  const relative = file.split(path.sep).join("/");
+  if (!relative.endsWith("index.html")) throw new Error(`Unexpected archive page path: ${file}`);
+  const route = `2019/${relative.slice(0, -"index.html".length)}`;
+  const base = new URL(canonicalBaseUrl);
+  if (!["http:", "https:"].includes(base.protocol) || base.username || base.password ||
+      base.search || base.hash || !base.pathname.endsWith("/")) {
+    throw new Error("Canonical base URL must be an HTTP(S) URL ending in /, without credentials, query, or fragment.");
+  }
+  const canonical = new URL(route, base).href;
+  const attribute = canonical.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const legacy = `https://www.archive.gov.ca.gov/archive/gov40/${route}`;
+  const live = `https://www.gov.ca.gov/${route}`;
+  const oldOg = `<meta property="og:url" content="${legacy}">`;
+  const oldCanonical = `<link rel="canonical" href="${legacy}">`;
+  const newCanonical = `<link rel="canonical" href="${attribute}">`;
+  const hadCanonical = html.includes(oldCanonical);
+  if (hadCanonical) {
+    html = replaceOnce(html, oldCanonical, newCanonical, file);
+  } else {
+    if (html.includes('<link rel="canonical"')) throw new Error(`Unexpected canonical link in ${file}`);
+    html = replaceOnce(html, oldOg, `${newCanonical}\n${oldOg}`, file);
+  }
+  html = replaceOnce(html, oldOg, `<meta property="og:url" content="${attribute}">`, file);
+
+  const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (scripts.length !== 1) throw new Error(`Unexpected JSON-LD script count in ${file}`);
+  const script = scripts[0];
+  const graph = JSON.parse(script[1])["@graph"];
+  const page = graph.find(node => node["@type"] === "WebPage" || node["@type"] === "CollectionPage");
+  if (!page || page["@id"] !== live || page.url !== live) {
+    throw new Error(`Unexpected structured page URL in ${file}`);
+  }
+  const article = page["@type"] === "WebPage";
+  if (article !== hadCanonical || (article && page.potentialAction?.target !== live)) {
+    throw new Error(`Unexpected canonical or structured page target in ${file}`);
+  }
+  const json = replaceCount(script[1], JSON.stringify(live), JSON.stringify(canonical), article ? 3 : 2, file);
+  html = replaceOnce(html, script[0], script[0].replace(script[1], json), file);
+  return replaceCount(html, encodeURIComponent(live), encodeURIComponent(canonical), article ? 2 : 0, file);
+}
+
+function normalizeTitleMetadata(html, file) {
+  const match = html.match(/<title>([\s\S]*?)<\/title>/);
+  if (!match) throw new Error(`Missing title in ${file}`);
+  const title = match[1];
+  if (!title.includes("–")) return html;
+  const suffix = " | Governor of California";
+  if (!title.endsWith(suffix) || /[&"\\]/.test(title)) {
+    throw new Error(`Title metadata needs review before verification: ${file}`);
+  }
+  const normalized = title.replace(/–/g, "-");
+  const base = title.slice(0, -suffix.length);
+  const normalizedBase = normalized.slice(0, -suffix.length);
+  for (const [before, after] of [
+    [`<title>${title}</title>`, `<title>${normalized}</title>`],
+    [`<meta property="og:title" content="${title}">`, `<meta property="og:title" content="${normalized}">`],
+    [`<meta name="twitter:title" content="${title}">`, `<meta name="twitter:title" content="${normalized}">`],
+    [`"name":${JSON.stringify(title)}`, `"name":${JSON.stringify(normalized)}`],
+  ]) {
+    html = replaceOnce(html, before, after, file);
+  }
+  if (html.includes('<h1 class="page-title">')) {
+    html = replaceOnce(html, `"name":${JSON.stringify(base)}`, `"name":${JSON.stringify(normalizedBase)}`, file);
+  }
+  return html;
+}
+
+function expectedArchive(file) {
+  const original = fs.readFileSync(path.join(source, file), "utf8");
+  return Buffer.from(normalizeTitleMetadata(normalizeArchiveUrls(original, file), file), "utf8");
+}
+
 try {
   const originals = htmlFiles(source).sort();
   const generated = htmlFiles(output).sort();
@@ -23,14 +114,14 @@ try {
   const outputSet = new Set(generated);
   const differences = all.filter(file =>
     !sourceSet.has(file) || !outputSet.has(file) ||
-    !fs.readFileSync(path.join(source, file)).equals(fs.readFileSync(path.join(output, file)))
+    !expectedArchive(file).equals(fs.readFileSync(path.join(output, file)))
   );
   if (differences.length) {
     console.error(`${differences.length} missing, extra, or differing pages:`);
     differences.slice(0, 20).forEach(file => console.error(`  ${file}`));
     process.exitCode = 1;
   } else {
-    console.log(`All ${originals.length} generated 2019 pages match the archive byte-for-byte.`);
+    console.log(`All ${originals.length} generated 2019 pages match the archive with the intended metadata changes.`);
   }
 } catch (error) {
   console.error(`Verification failed: ${error.message}`);

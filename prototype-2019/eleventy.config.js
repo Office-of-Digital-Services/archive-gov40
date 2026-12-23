@@ -15,9 +15,13 @@ function files(directory, extension, relative = "") {
     });
 }
 
-function descriptionText(value) {
-  if (typeof value !== "string") throw new TypeError("Description must be a string.");
+function metadataText(value) {
+  if (typeof value !== "string") throw new TypeError("Metadata must be a string.");
   return value;
+}
+
+function escapeHtmlText(value) {
+  return metadataText(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 module.exports = function (eleventyConfig) {
@@ -26,7 +30,7 @@ module.exports = function (eleventyConfig) {
   if (!has2019Directory) eleventyConfig.ignores.add("../pages/notemplate/**");
 
   eleventyConfig.addFilter("truncate_description", value => {
-    const characters = Array.from(descriptionText(value));
+    const characters = Array.from(metadataText(value));
     if (characters.length <= 160) return value;
     let prefix = characters.slice(0, 160).join("");
     if (!/\s/u.test(characters[160])) {
@@ -35,14 +39,33 @@ module.exports = function (eleventyConfig) {
     }
     return `${prefix.trimEnd()}…`;
   });
-  eleventyConfig.addFilter("description_attribute", value =>
-    descriptionText(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;")
-      .replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  eleventyConfig.addFilter("metadata_attribute", value =>
+    escapeHtmlText(value).replace(/"/g, "&quot;")
       .replace(/\t/g, "&#9;").replace(/\n/g, "&#10;").replace(/\r/g, "&#13;")
   );
-  eleventyConfig.addFilter("description_json", value =>
-    JSON.stringify(descriptionText(value)).replace(/</g, "\\u003c")
+  eleventyConfig.addFilter("metadata_json", value =>
+    JSON.stringify(metadataText(value)).replace(/</g, "\\u003c")
   );
+  eleventyConfig.addFilter("metadata_html", escapeHtmlText);
+  eleventyConfig.addFilter("heading_html", value => escapeHtmlText(value).replace(/\u00a0/g, "&nbsp;"));
+  eleventyConfig.addFilter("title_metadata", value =>
+    metadataText(value).replace(/\s+/gu, " ").trim().replace(/–/gu, "-")
+  );
+  eleventyConfig.addFilter("canonical_page_url", (pageUrl, base) => {
+    if (typeof pageUrl !== "string" || !pageUrl.startsWith("/") || pageUrl.startsWith("//") || /[?#]/.test(pageUrl)) {
+      throw new TypeError("Page URL must be an absolute path without a query or fragment.");
+    }
+    const root = new URL(metadataText(base));
+    if (!["http:", "https:"].includes(root.protocol) || root.username || root.password ||
+        root.search || root.hash || !root.pathname.endsWith("/")) {
+      throw new TypeError("Canonical base URL must be an HTTP(S) URL ending in /, without credentials, query, or fragment.");
+    }
+    const result = new URL(pageUrl.slice(1), root);
+    if (result.origin !== root.origin || !result.pathname.startsWith(root.pathname)) {
+      throw new Error("Page URL must remain within the canonical base URL.");
+    }
+    return result.href;
+  });
 
   eleventyConfig.on("eleventy.before", () => {
     const sources = fs.existsSync(source) ? files(source, ".liquid") : [];
@@ -85,6 +108,7 @@ module.exports = function (eleventyConfig) {
     dir: {
       input: has2019Directory ? "../pages/2019" : "../pages/notemplate",
       includes: "../../prototype-2019/_includes",
+      data: "../../prototype-2019/_data",
       output: "../.preview-2019",
     },
     templateFormats: ["liquid"],
