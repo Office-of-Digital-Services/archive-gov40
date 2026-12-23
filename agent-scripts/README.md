@@ -9,6 +9,23 @@ When adding a script, document its purpose, prerequisites, invocation, and any
 files it changes. Prefer focused, repeatable operations and validate changes to
 the archive before deploying them.
 
+The 2019 template prototype's preview and verification scripts are documented
+in the [repository README](../README.md#2019-templating-prototype).
+
+## Extract 2019 template sources
+
+`migrate_2019_templates.py` records the one-time extraction of 2019 page
+sources and shared historical fragments. With Python 3, run it from the
+repository root:
+
+```sh
+python3 agent-scripts/migrate_2019_templates.py
+```
+
+It reads `_site/2019/` without changing it and creates `pages/2019/` and
+`prototype-2019/_includes/2019/`. It refuses to run if either destination
+already exists, so it cannot overwrite edited templates.
+
 ## Rewrite legacy image URLs
 
 Requires Python 3.9 or later. This script changes legacy Gov40 archive URLs in

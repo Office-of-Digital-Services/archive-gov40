@@ -1,0 +1,16 @@
+{
+  "name": "archive-gov40-2019-prototype",
+  "private": true,
+  "scripts": {
+    "build": "eleventy --config=eleventy.config.js --quiet",
+    "verify": "node ../agent-scripts/verify_2019_prototype.js",
+    "preview": "python3 ../agent-scripts/preview_2019.py",
+    "test": "node --test ../agent-scripts/test_2019_template.js && python3 -B -m unittest discover -s ../agent-scripts -p test_preview_2019.py"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.2.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

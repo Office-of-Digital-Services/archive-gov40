@@ -1,0 +1,92 @@
+const fs = require("node:fs");
+const path = require("node:path");
+
+const source = path.resolve(__dirname, "../pages/2019");
+const untemplated = path.resolve(__dirname, "../pages/notemplate");
+const output = path.resolve(__dirname, "../.preview-2019");
+
+function files(directory, extension, relative = "") {
+  return fs.readdirSync(path.join(directory, relative), { withFileTypes: true })
+    .flatMap(entry => {
+      const next = path.join(relative, entry.name);
+      if (entry.isSymbolicLink()) throw new Error(`Unexpected symlink: ${next}`);
+      if (entry.isDirectory()) return files(directory, extension, next);
+      return entry.isFile() && entry.name.endsWith(extension) ? [next] : [];
+    });
+}
+
+function descriptionText(value) {
+  if (typeof value !== "string") throw new TypeError("Description must be a string.");
+  return value;
+}
+
+module.exports = function (eleventyConfig) {
+  let copiedPages = new Set();
+  const has2019Directory = fs.existsSync(source);
+  if (!has2019Directory) eleventyConfig.ignores.add("../pages/notemplate/**");
+
+  eleventyConfig.addFilter("truncate_description", value => {
+    const characters = Array.from(descriptionText(value));
+    if (characters.length <= 160) return value;
+    let prefix = characters.slice(0, 160).join("");
+    if (!/\s/u.test(characters[160])) {
+      const lastBoundary = prefix.search(/\s+\S*$/u);
+      if (lastBoundary !== -1) prefix = prefix.slice(0, lastBoundary);
+    }
+    return `${prefix.trimEnd()}…`;
+  });
+  eleventyConfig.addFilter("description_attribute", value =>
+    descriptionText(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/\t/g, "&#9;").replace(/\n/g, "&#10;").replace(/\r/g, "&#13;")
+  );
+  eleventyConfig.addFilter("description_json", value =>
+    JSON.stringify(descriptionText(value)).replace(/</g, "\\u003c")
+  );
+
+  eleventyConfig.on("eleventy.before", () => {
+    const sources = fs.existsSync(source) ? files(source, ".liquid") : [];
+    copiedPages = new Set(fs.existsSync(untemplated) ? files(untemplated, ".html") : []);
+    if (!sources.length && !copiedPages.size) throw new Error("No page sources found.");
+    const expected = new Set(sources.map(file =>
+      path.join("2019", file.replace(/\.liquid$/, ".html"))
+    ));
+    for (const file of copiedPages) {
+      if (expected.has(file)) {
+        throw new Error(`Both a template and an untemplated page target: ${file}`);
+      }
+      expected.add(file);
+    }
+    if (!fs.existsSync(output)) return;
+    const stale = files(output, ".html").find(file => !expected.has(file));
+    if (stale) throw new Error(`Stale generated page needs review before removal: ${stale}`);
+  });
+
+  eleventyConfig.addTransform("check-untemplated-collisions", function (content) {
+    if (this.page.outputPath) {
+      const relative = path.relative(output, path.resolve(this.page.outputPath));
+      if (copiedPages.has(relative)) {
+        throw new Error(`Both a template and an untemplated page target: ${relative}`);
+      }
+    }
+    return content;
+  });
+
+  // Wait for template collision checks before copying any untemplated pages.
+  eleventyConfig.on("eleventy.after", () => {
+    for (const file of copiedPages) {
+      const destination = path.join(output, file);
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.copyFileSync(path.join(untemplated, file), destination);
+    }
+  });
+
+  return {
+    dir: {
+      input: has2019Directory ? "../pages/2019" : "../pages/notemplate",
+      includes: "../../prototype-2019/_includes",
+      output: "../.preview-2019",
+    },
+    templateFormats: ["liquid"],
+  };
+};

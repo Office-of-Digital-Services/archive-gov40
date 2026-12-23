@@ -1,0 +1,3 @@
+{%- if short_description == nil -%}
+  {%- assign short_description = description | truncate_description -%}
+{%- endif -%}

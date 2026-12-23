@@ -1,0 +1,37 @@
+{% raw %}document.addEventListener("DOMContentLoaded", () => {
+  const navigation = document.querySelector("#site-navigation");
+  const toggle = document.querySelector("header .nav-toggle");
+  const search = document.querySelector("header #search-box");
+  const close = document.querySelector("header #close_search");
+  const desktop = window.matchMedia("(min-width: 1080px)");
+  function layout() {
+    document.querySelector("header").classList.toggle("mobile", !desktop.matches);
+    navigation.classList.toggle("navigation-mobile", !desktop.matches);
+    navigation.classList.toggle("hidden", !desktop.matches);
+    search.classList.remove("focus-search-box");
+  }
+  function collapse() {
+    search.classList.remove("focus-search-box");
+    navigation.querySelector("a")?.focus();
+  }
+  layout();
+  desktop.addEventListener("change", layout);
+  toggle.addEventListener("click", () => search.classList.remove("focus-search-box"));
+  search.addEventListener("focus", () => {
+    search.classList.add("focus-search-box");
+    search.style.color = "";
+    search.placeholder = "Search";
+  });
+  close.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    collapse();
+  }, true);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && search.classList.contains("focus-search-box")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      collapse();
+    }
+  }, true);
+});</script></body></html>{% endraw %}

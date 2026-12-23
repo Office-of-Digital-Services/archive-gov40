@@ -2,8 +2,8 @@
 
 This repository contains the archive of Governor Gavin Newsom's website. The website was archived in January 2027.
 
-`_site/` contains the checked-in site. There is no build step documented for
-the archive.
+`_site/` contains the checked-in site. Deployment is configured outside this
+repository.
 
 When archive files or URLs change, previously saved external links may stop
 working; this risk is accepted.
@@ -23,6 +23,70 @@ Ctrl+C.
 
 See [AGENTS.md](AGENTS.md) for agent guidance and
 [agent-scripts/](agent-scripts/) for development scripts.
+
+## 2019 templating prototype
+
+The optional Eleventy prototype builds the 552 page templates in
+[`pages/2019/`](pages/2019/) and copies complete HTML pages from
+[`pages/notemplate/`](pages/notemplate/) into the ignored `.preview-2019/`
+directory.
+The build does not read the archived 2019 HTML, change the checked-in site,
+or affect the deployment pipeline. Other years and site assets have not been
+migrated, so `_site/` is still required for the current site and preview.
+
+With Node.js 18 or later (prefer a supported LTS release) and Python 3 installed:
+
+```sh
+cd prototype-2019
+npm ci
+npm run build
+npm run verify
+npm test
+npm run preview
+```
+
+Open <http://127.0.0.1:8001/2019/01/> and stop the preview with Ctrl+C. The
+preview serves generated 2019 HTML and copied pages, and falls back to `_site/`
+for other pages and assets. Missing generated 2019 pages return 404 rather
+than falling back.
+External services are not reproduced locally; do not submit real form data.
+
+For a page without a suitable template, place its complete `.html` file under
+`pages/notemplate/` in its desired URL structure. For example,
+`pages/notemplate/2019/01/example/index.html` is copied unchanged to
+`/2019/01/example/index.html`. Other file types in this folder are not
+copied. Remove the corresponding Liquid source when replacing a template;
+the build fails if both sources target the same output page.
+
+Each page source follows its URL's folder structure and contains its own
+`<main>` content, page-specific metadata, and other page-specific markup.
+For pages with descriptions, `description` supplies the Open Graph and Twitter
+values. `short_description`, when present, supplies the standard and JSON-LD
+descriptions. Otherwise the shorter value is derived from `description`, using
+up to 160 Unicode code points, ending at a word boundary when possible, and
+adding `…` only when truncated. An explicit short description is not truncated.
+When editing a page with an explicit `short_description`, update or remove
+that override if the description changes.
+The editable [header](prototype-2019/_includes/header.liquid) and
+[footer](prototype-2019/_includes/footer.liquid) are shared; their `root`
+variable preserves existing relative links. The
+[2019 includes](prototype-2019/_includes/2019/) contain repeated historical
+head, sidebar, and script fragments, including variants that apply only to
+some pages. Check their usage before changing one. Fragment names include a
+content identifier from extraction; they are not recalculated during builds.
+
+The sources use standard Liquid `include`, `render`, and `raw` tags. HTML
+between `raw` and `endraw` is literal, including `{{` and `{%` in scripts.
+A literal Liquid `endraw` tag itself must be escaped or split when editing a
+raw block.
+[The extraction script](agent-scripts/migrate_2019_templates.py) records how
+the initial sources were made; it refuses to overwrite existing sources.
+
+Verification compares every 2019 output page byte-for-byte with the archive.
+This is stricter than visual or whitespace-insensitive comparison and will
+report intentional edits too. Copied pages outside 2019 are not included in
+that comparison. If a source page is removed, the build reports its stale
+generated page for review rather than deleting it.
 
 Merging to the `dev` or `main` branch automatically deploys changes.
 

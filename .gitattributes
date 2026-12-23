@@ -1,0 +1,5 @@
+# Preserve the archived markup's whitespace for byte-for-byte prototype output.
+prototype-2019/_includes/header.liquid -whitespace
+prototype-2019/_includes/footer.liquid -whitespace
+prototype-2019/_includes/2019/** -whitespace
+pages/2019/** -whitespace
