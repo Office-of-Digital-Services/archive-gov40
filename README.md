@@ -116,7 +116,8 @@ The editable [header](prototype-2019/_includes/header.liquid) and
 in the 2019 templates use root-relative paths, so the site must be served at
 the domain root; a path in the canonical base does not prefix these links.
 Existing `root` fields and render arguments are retained but no longer used by
-the header and footer. Asset URLs and untemplated pages are unchanged. The
+the header and footer. Asset links in the 2019 includes also use root-relative
+paths; asset links in page sources and untemplated pages are unchanged. The
 [2019 includes](prototype-2019/_includes/2019/) contain repeated historical
 head, sidebar, and script fragments, including variants that apply only to
 some pages. Fragments that were used exactly twice were returned to their page

@@ -198,6 +198,28 @@ function normalizeTopicCounts(html, file) {
   });
 }
 
+function normalizeConvertedAssets(expected, actual, file) {
+  const page = new URL(`/2019/${file.split(path.sep).join("/")}`, "https://archive.invalid");
+  const tags = /<!--[\s\S]*?-->|<script\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<link\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi;
+  const actualTags = [...actual.matchAll(tags)].map(match => match[0]);
+  let index = 0;
+  return expected.replace(tags, tag => {
+    const actualTag = actualTags[index++];
+    const script = /^<script\b/i.test(tag);
+    const stylesheet = /^<link\b/i.test(tag) && /\srel\s*=\s*(["'])stylesheet\1/i.test(tag);
+    if (!script && !stylesheet) return tag;
+    const openingEnd = tag.indexOf(">");
+    const opening = tag.slice(0, openingEnd + 1);
+    const attribute = script ? "src" : "href";
+    const converted = opening.replace(new RegExp(`(\\s${attribute}\\s*=\\s*)(["'])((?:\\.\\./)+.*?)\\2`, "i"),
+      (match, prefix, quote, href) => {
+        const target = new URL(href, page);
+        return `${prefix}${quote}${target.href.slice(target.origin.length)}${quote}`;
+      }) + tag.slice(openingEnd + 1);
+    return converted === actualTag ? converted : tag;
+  });
+}
+
 function expectedArchive(file) {
   const original = fs.readFileSync(path.join(source, file), "utf8");
   return Buffer.from(normalizeTopicCounts(normalizeNavigationLinks(removeArchiveComments(
@@ -214,10 +236,15 @@ async function main() {
   const all = [...new Set([...originals, ...generated])].sort();
   const sourceSet = new Set(originals);
   const outputSet = new Set(generated);
-  const differences = all.filter(file =>
-    !sourceSet.has(file) || !outputSet.has(file) ||
-    !expectedArchive(file).equals(fs.readFileSync(path.join(output, file)))
-  );
+  const differences = all.filter(file => {
+    if (!sourceSet.has(file) || !outputSet.has(file)) return true;
+    const actual = fs.readFileSync(path.join(output, file));
+    const expected = expectedArchive(file);
+    const template = path.resolve(__dirname, "../pages/2019", file.replace(/\.html$/, ".liquid"));
+    if (!fs.existsSync(template)) return !expected.equals(actual);
+    return !Buffer.from(normalizeConvertedAssets(expected.toString("utf8"), actual.toString("utf8"), file))
+      .equals(actual);
+  });
   if (differences.length) {
     console.error(`${differences.length} missing, extra, or differing pages:`);
     differences.slice(0, 20).forEach(file => console.error(`  ${file}`));

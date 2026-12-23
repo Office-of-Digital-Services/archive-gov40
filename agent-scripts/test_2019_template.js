@@ -71,6 +71,20 @@ test("page sources build independently, retain literal content, and use shared t
     originals.set(page, output);
   }
 
+  const article = path.join(fixture, ".preview-2019", pages[2]);
+  const articleOutput = originals.get(pages[2]);
+  assert.match(articleOutput, /id="divi-custom-script-js" src="\/wp-content\/themes\/Divi\/js\/scripts\.min\.js\?ver=4\.27\.9"/);
+  assert.match(articleOutput, /id="et-divi-customizer-global-cached-inline-styles" href="\/wp-content\/et-cache\//);
+  for (const replacement of [
+    "/wrong/scripts.min.js?ver=4.27.9",
+    "/wp-content/themes/Divi/js/scripts.min.js?ver=wrong",
+  ]) {
+    fs.writeFileSync(article, articleOutput.replace("/wp-content/themes/Divi/js/scripts.min.js?ver=4.27.9", replacement));
+    result = verify();
+    assert.notEqual(result.status, 0);
+  }
+  fs.writeFileSync(article, articleOutput);
+
   const generated = path.join(fixture, ".preview-2019", pages[0]);
   fs.writeFileSync(generated, `<!-- Google Tag Manager (noscript) -->\n${originals.get(pages[0])}`);
   result = verify();
