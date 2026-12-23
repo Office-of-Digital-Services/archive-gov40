@@ -606,6 +606,50 @@ test("shared head variants preserve CSS and stylesheet versions", t => {
   }
 });
 
+test("shared head opening preserves both height variants and page metadata", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-head-opening-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const selected = [
+    pages[2],
+    "2019/06/12/governor-newsom-statement-on-death-of-los-angeles-police-officer/index.html",
+  ];
+  const archived = new Map();
+  for (const page of selected) {
+    const destination = path.join(fixture, "pages", page.replace(/\.html$/, ".liquid"));
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", page.replace(/\.html$/, ".liquid")), destination);
+    archived.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [cli, "--config=eleventy.config.js", "--quiet"], {
+    cwd: path.join(fixture, "prototype-2019"), encoding: "utf8",
+  });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  result = installVerifier(fixture, archived)();
+  assert.equal(result.status, 0, result.stderr);
+  const outputs = selected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+  assert.match(outputs[0], /<html class="no-js" lang="en" style="height: 100%;"><head>/);
+  assert.match(outputs[1], /<html class="no-js" lang="en"><head>/);
+
+  const opening = path.join(fixture, "prototype-2019/_includes/2019/head-opening.liquid");
+  const source = fs.readFileSync(opening, "utf8");
+  const title = '{% include "metadata-title.liquid" -%}';
+  const marker = '<meta name="shared-opening-test" content="yes">\n';
+  assert.equal(source.split(title).length, 2);
+  fs.writeFileSync(opening, source.replace(title, marker + title));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    const output = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
+    assert.equal(output.split(marker).length, 2);
+    assert.equal(output.replace(marker, ""), outputs[index]);
+  }
+});
+
 test("shared head prelude reaches each page variant", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-head-prelude-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));

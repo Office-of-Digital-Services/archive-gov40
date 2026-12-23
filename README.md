@@ -160,9 +160,10 @@ Verification permits changes to
 blank lines at selected footer script boundaries and between two specific Divi
 variable declarations.
 
-The [opening head fragment](prototype-2019/_includes/2019/head-966048cfbf922c12.liquid)
-uses `omit_html_height` to preserve pages without the inline height style.
-Its historical icon URLs remain unchanged.
+The [shared head opening](prototype-2019/_includes/2019/head-opening.liquid)
+initializes URL and title variables and renders the opening head and title.
+Its `omit_html_height` parameter preserves pages without the inline height style;
+the historical icon URLs remain unchanged.
 The [shared head prelude](prototype-2019/_includes/2019/head-68bbc90557795203.liquid)
 contains the jQuery setup, DNS prefetch links, and feed link used by all 2019 pages.
 The [navigation styles](prototype-2019/_includes/2019/head-navigation-styles.liquid)
