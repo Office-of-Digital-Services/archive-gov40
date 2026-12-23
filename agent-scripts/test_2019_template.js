@@ -360,6 +360,43 @@ test("shared footer retains variant scripts and their order", t => {
     assert.match(outputs[index], /<iframe name="votingFrame" frameborder="0"><\/iframe>/);
   }
 
+  const assetIds = [
+    "dashicons-css", "thickbox-css", "toc-screen-css", "toc-screen-inline-css",
+    "thickbox-js-extra", "thickbox-js", "toc-front-js-extra", "toc-front-js",
+  ];
+  for (const output of outputs) {
+    let previous = -1;
+    for (const id of assetIds) {
+      const marker = `id="${id}"`;
+      assert.equal(output.split(marker).length, 2, id);
+      const position = output.indexOf(marker);
+      assert.ok(position > previous, id);
+      previous = position;
+    }
+    assert.match(output, /"loadingAnimation":"https:\/\/www\.archive\.gov\.ca\.gov\/archive\/gov40\/wp-includes\/js\/thickbox\/loadingAnimation\.gif"/);
+  }
+  const assetEdits = [
+    ["head-dashicons-thickbox.liquid", 'id="thickbox-css"', 'id="prototype-thickbox-css"'],
+    ["head-toc-styles.liquid", 'id="toc-screen-css"', 'id="prototype-toc-screen-css"'],
+    ["footer-thickbox-toc.liquid", 'id="thickbox-js"', 'id="prototype-thickbox-js"'],
+  ];
+  for (const [name, before, after] of assetEdits) {
+    const file = path.join(fixture, "prototype-2019/_includes/2019", name);
+    const source = fs.readFileSync(file, "utf8");
+    assert.equal(source.split(before).length, 2);
+    fs.writeFileSync(file, source.replace(before, after));
+  }
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    const expected = assetEdits.reduce((output, [, before, after]) => output.replace(before, after), outputs[index]);
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"), expected);
+  }
+  for (const [name, before, after] of assetEdits) {
+    const file = path.join(fixture, "prototype-2019/_includes/2019", name);
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(after, before));
+  }
+
   const shared = path.join(fixture, "prototype-2019/_includes/2019/footer-common-scripts.liquid");
   const original = fs.readFileSync(shared, "utf8");
   const before = 'id="caweb-service-tiles-script-js"';
@@ -550,7 +587,7 @@ test("shared head variants preserve CSS and stylesheet versions", t => {
   assert.match(outputs[3], /et-divi-customizer-global\.min\.51f95fbecee0\.css\?ver=1796948584/);
 
   const edits = [
-    ["head-article-common.liquid", 'id="dashicons-css"', 'id="prototype-dashicons-css"'],
+    ["head-article-common.liquid", 'id="wp-block-library-inline-css"', 'id="prototype-block-library-inline-css"'],
     ["head-archive-common.liquid", 'id="et-divi-customizer-global-cached-inline-styles"',
       'id="prototype-customizer-global-cached-inline-styles"'],
   ];

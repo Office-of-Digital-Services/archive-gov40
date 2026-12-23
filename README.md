@@ -141,6 +141,12 @@ Fragment names include a content identifier from extraction; they are not
 recalculated during builds. A fragment that only renders another include is
 replaced by a direct render at its callers, retaining any fixed parameters.
 
+The [Dashicons and Thickbox styles](prototype-2019/_includes/2019/head-dashicons-thickbox.liquid),
+[table-of-contents styles](prototype-2019/_includes/2019/head-toc-styles.liquid),
+and [Thickbox and table-of-contents scripts](prototype-2019/_includes/2019/footer-thickbox-toc.liquid)
+are shared across 2019 pages. The Thickbox loading-animation URL remains
+historical.
+
 The [shared footer scripts](prototype-2019/_includes/2019/footer-common-scripts.liquid)
 are used by three footer variants. The `category_archives` parameter retains an
 additional historical script where it was present; each variant keeps its own
