@@ -606,6 +606,55 @@ test("shared head variants preserve CSS and stylesheet versions", t => {
   }
 });
 
+test("shared head prelude reaches each page variant", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-head-prelude-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const selected = [
+    "2019/03/index.html",
+    "2019/06/page/4/index.html",
+    "2019/06/page/3/index.html",
+    "2019/06/page/2/index.html",
+    "2019/11/page/2/index.html",
+  ];
+  const archived = new Map();
+  for (const page of selected) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+    archived.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [cli, "--config=eleventy.config.js", "--quiet"], {
+    cwd: path.join(fixture, "prototype-2019"), encoding: "utf8",
+  });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  result = installVerifier(fixture, archived)();
+  assert.equal(result.status, 0, result.stderr);
+  const outputs = selected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+  const before = "let jqueryParams=[]";
+  const after = "let jqueryParams=[1]";
+  for (const output of outputs) {
+    assert.equal(output.split(before).length, 2);
+    assert.equal(output.split('href="//static.addtoany.com"').length, 2);
+    assert.equal(output.split('title="Governor of California » Feed"').length, 2);
+  }
+  const shared = path.join(fixture, "prototype-2019/_includes/2019/head-68bbc90557795203.liquid");
+  const source = fs.readFileSync(shared, "utf8");
+  assert.equal(source.split(before).length, 2);
+  fs.writeFileSync(shared, source.replace(before, after));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
+      outputs[index].replace(before, after));
+  }
+});
+
 test("shared head styles preserve closing head variants", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-head-close-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
