@@ -1,8 +1,9 @@
 # Agent scripts
 
 Place repository development scripts for agents here, outside the site's
-`_site/` directory. Node.js is available as an option for development tooling;
-no Node.js project or dependencies are currently required.
+`_site/` directory. Python and Node.js are options for local development
+tooling; choose the language that fits the task. Neither is a site runtime
+requirement.
 
 When adding a script, document its purpose, prerequisites, invocation, and any
 files it changes. Prefer focused, repeatable operations and validate changes to

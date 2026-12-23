@@ -9,6 +9,8 @@ WordPress installation.
 
 - Preserve historical content, URLs, filenames, and existing relative links
   unless the task specifically requires changing them.
+- When a requested change replaces or removes files or URLs, the possibility
+  that previously saved external links will break is accepted.
 - Make targeted changes. Many pages share copied markup or assets, so check
   the impact on other pages before changing shared files or doing bulk edits.
 - Preserve existing file encoding and line endings when editing archive files.
@@ -18,8 +20,9 @@ WordPress installation.
 
 ## Development
 
-- Put agent development scripts in `agent-scripts/`, outside `_site/`. Node.js
-  may be used for development tooling; it is not a site runtime requirement.
+- Put agent development scripts in `agent-scripts/`, outside `_site/`. Python
+  and Node.js are options for local tooling; choose the language that fits the
+  task. Neither is a site runtime requirement.
 - Confirm the deployment configuration before assuming which files are
   published.
 - There is no documented build or automated test suite. For site changes,
