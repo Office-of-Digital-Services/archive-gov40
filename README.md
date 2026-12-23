@@ -123,13 +123,16 @@ head, sidebar, and script fragments, including variants that apply only to
 some pages. Fragments that were used exactly twice were returned to their page
 sources for review. Check remaining fragment usage before changing one.
 Fragment names include a content identifier from extraction; they are not
-recalculated during builds.
+recalculated during builds. A fragment that only renders another include is
+replaced by a direct render at its callers, retaining any fixed parameters.
 
 The [shared footer scripts](prototype-2019/_includes/2019/footer-common-scripts.liquid)
 are used by three footer variants. The `category_archives` parameter retains an
 additional historical script where it was present; each variant keeps its own
 opening scripts. The [translation widget](prototype-2019/_includes/2019/footer-translation-widget.liquid)
-is also shared with a fourth footer variant.
+is also shared with a fourth footer variant. Verification permits changes to
+blank lines at selected footer script boundaries, but still checks whitespace
+inside scripts, styles, preformatted content, and visible text.
 
 The [article head](prototype-2019/_includes/2019/head-article-common.liquid)
 preserves an optional historical CSS block, and the

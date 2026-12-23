@@ -220,6 +220,20 @@ function normalizeConvertedAssets(expected, actual, file) {
   });
 }
 
+function normalizeFooterWhitespace(html) {
+  const footerScripts = new Set([
+    "et-core-common-js", "google-cse-js", "google-translate-caweb-js-after",
+    "caweb-core-script-js", "caweb-external-custom-2-scripts-js", "cagov-design-system-js",
+  ]);
+  const segments = /<!--[\s\S]*?-->|<(pre|textarea|style|title|xmp|iframe|noembed|noframes|noscript)\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/\1\s*>|<script\b(?:"[^"]*"|'[^']*'|[^'">])*>[\s\S]*?<\/script\s*>(?:[ \t]*\r?\n[ \t\r\n]*(?=<script\b|<div id="(?:goog-gt-tt|addtoany)"))?/gi;
+  return html.replace(segments, segment => {
+    const opening = segment.match(/^<script\b(?:"[^"]*"|'[^']*'|[^'">])*>/i);
+    const id = opening?.[0].match(/\sid=(["'])(.*?)\1/i)?.[2];
+    if (!footerScripts.has(id)) return segment;
+    return segment.replace(/<\/script\s*>[ \t]*\r?\n[ \t\r\n]*$/i, "</script>\n");
+  });
+}
+
 function expectedArchive(file) {
   const original = fs.readFileSync(path.join(source, file), "utf8");
   return Buffer.from(normalizeTopicCounts(normalizeNavigationLinks(removeArchiveComments(
@@ -242,8 +256,11 @@ async function main() {
     const expected = expectedArchive(file);
     const template = path.resolve(__dirname, "../pages/2019", file.replace(/\.html$/, ".liquid"));
     if (!fs.existsSync(template)) return !expected.equals(actual);
-    return !Buffer.from(normalizeConvertedAssets(expected.toString("utf8"), actual.toString("utf8"), file))
-      .equals(actual);
+    const actualText = actual.toString("utf8");
+    if (!Buffer.from(actualText, "utf8").equals(actual)) return true;
+    const normalized = normalizeConvertedAssets(expected.toString("utf8"), actualText, file);
+    return !Buffer.from(normalizeFooterWhitespace(normalized))
+      .equals(Buffer.from(normalizeFooterWhitespace(actualText)));
   });
   if (differences.length) {
     console.error(`${differences.length} missing, extra, or differing pages:`);

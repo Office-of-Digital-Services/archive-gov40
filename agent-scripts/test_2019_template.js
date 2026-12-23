@@ -37,6 +37,19 @@ function installVerifier(fixture, originals) {
   });
 }
 
+test("includes do not wrap a single render", () => {
+  function check(directory) {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, entry.name);
+      if (entry.isDirectory()) check(file);
+      else if (entry.isFile() && file.endsWith(".liquid")) {
+        assert.doesNotMatch(fs.readFileSync(file, "utf8"), /^\s*{%-?\s*render\s+[^%]*-?%}\s*$/, file);
+      }
+    }
+  }
+  check(path.join(root, "prototype-2019/_includes"));
+});
+
 test("page sources build independently, retain literal content, and use shared templates", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-2019-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
@@ -75,6 +88,18 @@ test("page sources build independently, retain literal content, and use shared t
   const articleOutput = originals.get(pages[2]);
   assert.match(articleOutput, /id="divi-custom-script-js" src="\/wp-content\/themes\/Divi\/js\/scripts\.min\.js\?ver=4\.27\.9"/);
   assert.match(articleOutput, /id="et-divi-customizer-global-cached-inline-styles" href="\/wp-content\/et-cache\//);
+  const footerBoundary = '</script>\n<script id="google-translate-caweb-js"';
+  assert.ok(articleOutput.includes(footerBoundary));
+  fs.writeFileSync(article, articleOutput.replace(footerBoundary, footerBoundary.replace("\n", "\n\n \t\n")));
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+  fs.writeFileSync(article, articleOutput.replace(footerBoundary, footerBoundary.replace("\n", "")));
+  result = verify();
+  assert.notEqual(result.status, 0);
+  fs.writeFileSync(article, articleOutput.replace("function googleTranslateElementInit() {\n",
+    "function googleTranslateElementInit() {\n\n"));
+  result = verify();
+  assert.notEqual(result.status, 0);
   for (const replacement of [
     "/wrong/scripts.min.js?ver=4.27.9",
     "/wp-content/themes/Divi/js/scripts.min.js?ver=wrong",
@@ -170,6 +195,10 @@ test("navigation links resolve from each page while non-navigation URLs stay unc
     '<a href="https://example.test/path">External</a>',
     '<a href="mailto:test@example.test">Email</a>',
     '<img src="../image.png">',
+    '<span>One</span> <span>Two</span>',
+    '<pre>First\n\nSecond</pre>',
+    '<textarea>First\n\nSecond</textarea>',
+    '<style>.example {\n\n color: red;\n}</style>',
     '<script>const example = \'<a href="../script-only/">\';</script>',
   ].join("\n");
   const convertedExamples = page => {
@@ -207,6 +236,17 @@ test("navigation links resolve from each page while non-navigation URLs stay unc
   assert.ok(output.includes('href="/2019/10/page/file%20name?q=one&amp;other=two#section"'));
   assert.ok(output.includes('href="/2019/10/page/empty?#"'));
   assert.ok(output.includes('href="/tag/budget/"'));
+  for (const [before, after] of [
+    ["<span>One</span> <span>Two</span>", "<span>One</span><span>Two</span>"],
+    ["<pre>First\n\nSecond</pre>", "<pre>First\nSecond</pre>"],
+    ["<textarea>First\n\nSecond</textarea>", "<textarea>First\nSecond</textarea>"],
+    [".example {\n\n color: red;", ".example {\n color: red;"],
+  ]) {
+    assert.ok(output.includes(before));
+    fs.writeFileSync(deepPage, output.replace(before, after));
+    result = verify();
+    assert.notEqual(result.status, 0);
+  }
   fs.writeFileSync(deepPage, output.replace('href="/tag/budget/"', 'href="/wrong/"'));
   result = verify();
   assert.notEqual(result.status, 0);
