@@ -71,6 +71,11 @@ use that combined URL. Preview image URLs also use the base URL.
 Archive-listing pages also receive a canonical link. Untemplated pages are
 copied unchanged.
 
+Optional `prevpage` and `nextpage` fields add pagination link tags. Set each
+to an absolute path without a query string; the canonical base supplies the
+domain and any base path. Eleven historical next-page targets are absent from
+the checked-in archive and therefore cannot be served from this checkout.
+
 The oEmbed service endpoint itself still points to the original WordPress
 site; it may not recognize the new archive URLs and has not been verified.
 Other historical site-wide URLs are unchanged.
@@ -124,8 +129,8 @@ raw block.
 the initial sources were made; it refuses to overwrite existing sources.
 
 Verification compares every 2019 output page byte-for-byte with the archive
-after applying the intended canonical URL, title, and preview-image metadata
-changes and removing HTML comments. This is stricter than visual or
+after applying the intended canonical URL, pagination, title, and preview-image
+metadata changes and removing HTML comments. This is stricter than visual or
 whitespace-insensitive comparison and will report other intentional edits too.
 Copied pages outside 2019 are not included in that comparison. If a source
 page is removed, the build reports its stale generated page for review rather

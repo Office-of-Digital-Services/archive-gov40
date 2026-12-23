@@ -47,6 +47,19 @@ function normalizeArchiveUrls(html, file) {
   const canonical = new URL(route, base).href;
   const attribute = canonical.replace(/&/g, "&amp;").replace(/"/g, "&quot;")
     .replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const pagination = [...html.matchAll(/<link rel="(prev|next)" href="([^"]*)">/g)];
+  const seen = new Set();
+  for (const [tag, rel, href] of pagination) {
+    const target = new URL(href);
+    if (seen.has(rel) || target.origin !== "https://www.gov.ca.gov" ||
+        !target.pathname.startsWith("/2019/") || target.search || target.hash) {
+      throw new Error(`Unexpected archived pagination link in ${file}: ${tag}`);
+    }
+    seen.add(rel);
+    const url = new URL(target.pathname.slice(1), base).href.replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    html = replaceOnce(html, tag, `<link rel="${rel}" href="${url}">`, file);
+  }
   const legacy = `https://www.archive.gov.ca.gov/archive/gov40/${route}`;
   const live = `https://www.gov.ca.gov/${route}`;
   const oldOg = `<meta property="og:url" content="${legacy}">`;

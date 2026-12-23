@@ -5,7 +5,9 @@
 {%- if description != nil -%}
   {%- include "description-variables.liquid" -%}
 {%- endif -%}
-{% if kind == "article" %}<link rel="canonical" href="{{ canonical_url | metadata_attribute }}">
+{% if prevpage != nil %}<link rel="prev" href="{{ prevpage | canonical_path_url: site.canonicalBaseUrl | metadata_attribute }}">
+{% endif %}{% if nextpage != nil %}<link rel="next" href="{{ nextpage | canonical_path_url: site.canonicalBaseUrl | metadata_attribute }}">
+{% endif %}{% if kind == "article" %}<link rel="canonical" href="{{ canonical_url | metadata_attribute }}">
 {% if description != nil %}<meta name="description" content="{{ short_description | metadata_attribute }}">
 {% endif %}{% endif %}<meta property="og:type" content="{% if kind == "article" %}article{% else %}website{% endif %}">
 <meta property="og:locale" content="en_US">

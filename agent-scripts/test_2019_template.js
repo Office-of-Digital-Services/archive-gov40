@@ -80,13 +80,13 @@ test("page sources build independently, retain literal content, and use shared t
   const changedPage = path.join(fixture, "pages", pages[0].replace(/\.html$/, ".liquid"));
   const literal = "<!-- {{ literal }} {% if literal %} -->\n";
   const source = fs.readFileSync(changedPage, "utf8");
-  assert.match(source, /<link rel="next"/);
+  assert.match(source, /^schema_breadcrumb_title: "January 2019"$/m);
   assert.match(source, /<\/main>/);
   fs.writeFileSync(changedPage, source
-    .replace('<link rel="next"', '<link data-test="edited" rel="next"')
+    .replace('schema_breadcrumb_title: "January 2019"', 'schema_breadcrumb_title: "Edited January 2019"')
     .replace("</main>", `${literal}</main>`));
   const edited = originals.get(pages[0])
-    .replace('<link rel="next"', '<link data-test="edited" rel="next"')
+    .replace('"position":2,"name":"January 2019"', '"position":2,"name":"Edited January 2019"')
     .replace("</main>", `${literal}</main>`);
   assert.notEqual(edited, originals.get(pages[0]));
   result = build();
@@ -395,6 +395,92 @@ test("description defaults and overrides are rendered safely", t => {
   ], { cwd: path.join(fixture, "prototype-2019"), encoding: "utf8" });
   assert.notEqual(invalid.status, 0);
   assert.match(invalid.stderr + invalid.stdout, /Metadata must be a string/);
+});
+
+test("pagination links use optional paths and the canonical base", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-pagination-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const paginationPages = [
+    pages[0],
+    "2019/10/page/3/index.html",
+    "2019/02/page/6/index.html",
+    pages[1],
+  ];
+  const originals = new Map();
+  for (const page of paginationPages) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+    originals.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [
+    cli, "--config=eleventy.config.js", "--quiet",
+  ], { cwd: path.join(fixture, "prototype-2019"), encoding: "utf8" });
+  const siteFile = path.join(fixture, "prototype-2019/_data/site.json");
+  const site = JSON.parse(fs.readFileSync(siteFile, "utf8"));
+  function checkPagination(base) {
+    for (const page of paginationPages) {
+      const output = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
+      for (const rel of ["prev", "next"]) {
+        const pattern = new RegExp(`<link rel="${rel}" href="([^"]*)">`, "g");
+        const before = [...originals.get(page).matchAll(pattern)];
+        const after = [...output.matchAll(pattern)];
+        assert.equal(after.length, before.length);
+        if (before.length) {
+          const route = new URL(before[0][1]).pathname.slice(1);
+          assert.equal(after[0][1], new URL(route, base).href);
+        }
+      }
+    }
+  }
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  checkPagination(site.canonicalBaseUrl);
+  const verify = installVerifier(fixture, originals);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+
+  const changedBase = "https://canonical.example.test/archive/gov40/";
+  fs.writeFileSync(siteFile, JSON.stringify({ ...site, canonicalBaseUrl: changedBase }));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  checkPagination(changedBase);
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+
+  const generated = path.join(fixture, ".preview-2019", paginationPages[1]);
+  const output = fs.readFileSync(generated, "utf8");
+  fs.writeFileSync(generated, output.replace(
+    '<link rel="next" href="https://canonical.example.test/archive/gov40/2019/10/page/4/">',
+    '<link rel="next" href="https://incorrect.example/">',
+  ));
+  result = verify();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /differing pages/);
+  fs.writeFileSync(generated, output);
+
+  const template = path.join(fixture, "pages", pages[1].replace(/\.html$/, ".liquid"));
+  const original = fs.readFileSync(template, "utf8");
+  fs.writeFileSync(template, original.replace(/^title: .*$/m, match =>
+    `${match}\nprevpage: "/2019/07/"\nnextpage: "/2019/07/page/2/"`));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  const added = fs.readFileSync(path.join(fixture, ".preview-2019", pages[1]), "utf8");
+  assert.ok(added.includes(`<link rel="prev" href="${changedBase}2019/07/">`));
+  assert.ok(added.includes(`<link rel="next" href="${changedBase}2019/07/page/2/">`));
+
+  for (const invalid of ["", "//outside.example/page/", "/2019/07/?page=2"]) {
+    fs.writeFileSync(template, original.replace(/^title: .*$/m, match =>
+      `${match}\nnextpage: ${JSON.stringify(invalid)}`));
+    result = build();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr + result.stdout, /URL path must be absolute/);
+  }
 });
 
 test("canonical page URLs use the shared base without changing unrelated URLs", t => {
