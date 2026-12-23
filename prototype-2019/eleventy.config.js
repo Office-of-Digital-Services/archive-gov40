@@ -47,6 +47,16 @@ module.exports = function (eleventyConfig) {
     JSON.stringify(metadataText(value)).replace(/</g, "\\u003c")
   );
   eleventyConfig.addFilter("metadata_html", escapeHtmlText);
+  eleventyConfig.addFilter("metadata_kind", value => {
+    if (value !== "article" && value !== "archive") {
+      throw new TypeError("Metadata kind must be article or archive.");
+    }
+    return value;
+  });
+  eleventyConfig.addFilter("metadata_breadcrumbs", value => {
+    if (!Array.isArray(value)) throw new TypeError("Schema breadcrumbs must be an array.");
+    return value;
+  });
   eleventyConfig.addFilter("image_dimension", value => {
     if (!Number.isSafeInteger(value) || value <= 0) {
       throw new TypeError("Image dimensions must be positive integers.");

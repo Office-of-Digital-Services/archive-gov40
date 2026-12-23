@@ -9,25 +9,18 @@ image_width: 900
 image_height: 600
 published_time: "2019-04-11T18:15:10+00:00"
 modified_time: "2024-06-28T22:25:54+00:00"
+schema_breadcrumbs: [{"url": "https://www.gov.ca.gov/category/media-advisories/", "name": "Media advisories"}]
+schema_author_id: "https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464e0c52dd811"
 ---
-{% include "url-variables.liquid" %}{% include "title-variables.liquid" %}{% include "description-variables.liquid" %}{% render "2019/head-966048cfbf922c12.liquid" %}{% raw %}	<title>{% endraw %}{{ metadata_title | metadata_html }}{% raw %}</title>
-{% endraw %}{% render "2019/head-38870ec71fdf3338.liquid" %}{% raw %}<link rel="canonical" href="{% endraw %}{{ canonical_url | metadata_attribute }}{% raw %}">
-<meta name="description" content="{% endraw %}{{ short_description | metadata_attribute }}{% raw %}">
-<meta property="og:type" content="article">
-<meta property="og:locale" content="en_US">
-<meta property="og:site_name" content="Governor of California">
-<meta property="og:title" content="{% endraw %}{{ metadata_title | metadata_attribute }}{% raw %}">
-<meta property="og:description" content="{% endraw %}{{ description | metadata_attribute }}{% raw %}">
-<meta property="og:url" content="{% endraw %}{{ canonical_url | metadata_attribute }}{% raw %}">
-{% endraw %}{% render "2019/head-34c3dae52c6298e1.liquid", image_url: image_url, image_alt: image_alt, image_width: image_width, image_height: image_height %}{% raw %}<meta property="article:published_time" content="{% endraw %}{{ published_time | metadata_attribute }}{% raw %}">
-<meta property="article:modified_time" content="{% endraw %}{{ modified_time | metadata_attribute }}{% raw %}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{% endraw %}{{ metadata_title | metadata_attribute }}{% raw %}">
-<meta name="twitter:description" content="{% endraw %}{{ description | metadata_attribute }}{% raw %}">
-{% endraw %}{% render "2019/head-0b95a1d6ffd85e69.liquid", image_url: image_url, image_alt: image_alt, image_width: image_width, image_height: image_height %}{% raw %}<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.gov.ca.gov/#/schema/WebSite","url":"https://www.gov.ca.gov/","name":"Governor of California","inLanguage":"en-US","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.gov.ca.gov/search/{search_term_string}/"},"query-input":"required name=search_term_string"},"publisher":{"@type":"Organization","@id":"https://www.gov.ca.gov/#/schema/Organization","name":"Governor of California","url":"https://www.gov.ca.gov/"}},{"@type":"WebPage","@id":{% endraw %}{{ canonical_url | metadata_json }}{% raw %},"url":{% endraw %}{{ canonical_url | metadata_json }}{% raw %},"name":{% endraw %}{{ metadata_title | metadata_json }}{% raw %},"description":{% endraw %}{{ short_description | metadata_json }}{% raw %},"inLanguage":"en-US","isPartOf":{"@id":"https://www.gov.ca.gov/#/schema/WebSite"},"breadcrumb":{"@type":"BreadcrumbList","@id":"https://www.gov.ca.gov/#/schema/BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://www.gov.ca.gov/","name":"Governor of California"},{"@type":"ListItem","position":2,"item":"https://www.gov.ca.gov/category/media-advisories/","name":"Media advisories"},{"@type":"ListItem","position":3,"name":{% endraw %}{{ metadata_title_base | metadata_json }}{% raw %}}]},"potentialAction":{"@type":"ReadAction","target":{% endraw %}{{ canonical_url | metadata_json }}{% raw %}},"datePublished":{% endraw %}{{ published_time | metadata_json }}{% raw %},"dateModified":{% endraw %}{{ modified_time | metadata_json }}{% raw %},"author":{"@type":"Person","@id":"https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464e0c52dd811"}}]}</script>
-{% endraw %}{% render "2019/head-68bbc90557795203.liquid" %}{% raw %}<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://www.gov.ca.gov/wp-json/oembed/1.0/embed?url={% endraw %}{{ canonical_url | url_encode | metadata_attribute }}{% raw %}">
-<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://www.gov.ca.gov/wp-json/oembed/1.0/embed?url={% endraw %}{{ canonical_url | url_encode | metadata_attribute }}{% raw %}&amp;format=xml">
-{% endraw %}{% render "2019/head-6dcac22748c5948a.liquid" %}{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/60281"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
+{% include "url-variables.liquid" -%}
+{% include "title-variables.liquid" -%}
+{% render "2019/head-966048cfbf922c12.liquid" -%}
+{% include "metadata-title.liquid" -%}
+{% render "2019/head-38870ec71fdf3338.liquid" -%}
+{% include "metadata.liquid", kind: "article" -%}
+{% render "2019/head-68bbc90557795203.liquid" -%}
+{% include "metadata-oembed.liquid" -%}
+{% render "2019/head-6dcac22748c5948a.liquid" %}{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/60281"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
 {% endraw %}{% render "2019/head-45da1204f01746f5.liquid" %}{% raw %}<body class="wp-singular post-template-default single single-post postid-60281 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome" style="position: relative; min-height: 100%; top: 0px;"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
 
 

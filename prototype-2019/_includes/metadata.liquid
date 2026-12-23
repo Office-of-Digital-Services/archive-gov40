@@ -1,0 +1,47 @@
+{%- assign kind = kind | metadata_kind -%}
+{%- if kind == "article" -%}
+  {%- assign schema_breadcrumbs = schema_breadcrumbs | metadata_breadcrumbs -%}
+{%- endif -%}
+{%- if description != nil -%}
+  {%- include "description-variables.liquid" -%}
+{%- endif -%}
+{% if kind == "article" %}<link rel="canonical" href="{{ canonical_url | metadata_attribute }}">
+{% if description != nil %}<meta name="description" content="{{ short_description | metadata_attribute }}">
+{% endif %}{% endif %}<meta property="og:type" content="{% if kind == "article" %}article{% else %}website{% endif %}">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Governor of California">
+<meta property="og:title" content="{{ metadata_title | metadata_attribute }}">
+{% if kind == "archive" %}<link rel="canonical" href="{{ canonical_url | metadata_attribute }}">
+{% if description != nil %}<meta name="description" content="{{ short_description | metadata_attribute }}">
+{% endif %}{% endif %}{% if description != nil %}<meta property="og:description" content="{{ description | metadata_attribute }}">
+{% endif %}<meta property="og:url" content="{{ canonical_url | metadata_attribute }}">
+<meta property="og:image" content="{{ image_url | metadata_attribute }}">
+{% if image_width != nil %}<meta property="og:image:width" content="{{ image_width | image_dimension }}">
+{% endif %}{% if image_height != nil %}<meta property="og:image:height" content="{{ image_height | image_dimension }}">
+{% endif %}{% if image_alt != nil %}<meta property="og:image:alt" content="{{ image_alt | metadata_attribute }}">
+{% endif %}{% if kind == "article" %}<meta property="article:published_time" content="{{ published_time | metadata_attribute }}">
+<meta property="article:modified_time" content="{{ modified_time | metadata_attribute }}">
+{% endif %}<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ metadata_title | metadata_attribute }}">
+{% if description != nil %}<meta name="twitter:description" content="{{ description | metadata_attribute }}">
+{% endif %}<meta name="twitter:image" content="{{ image_url | metadata_attribute }}">
+{% if image_alt != nil %}<meta name="twitter:image:alt" content="{{ image_alt | metadata_attribute }}">
+{% endif %}<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.gov.ca.gov/#/schema/WebSite","url":"https://www.gov.ca.gov/","name":"Governor of California","inLanguage":"en-US","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.gov.ca.gov/search/{search_term_string}/"},"query-input":"required name=search_term_string"},"publisher":{"@type":"Organization","@id":"https://www.gov.ca.gov/#/schema/Organization","name":"Governor of California","url":"https://www.gov.ca.gov/"}},
+{%- if kind == "article" -%}
+{"@type":"WebPage","@id":{{ canonical_url | metadata_json }},"url":{{ canonical_url | metadata_json }},"name":{{ metadata_title | metadata_json }}
+{%- else -%}
+{"@type":"CollectionPage","@id":{{ canonical_url | metadata_json }},"url":{{ canonical_url | metadata_json }},"name":{{ metadata_title | metadata_json }}
+{%- endif -%}
+{%- if description != nil -%}
+,"description":{{ short_description | metadata_json }}
+{%- endif -%}
+,"inLanguage":"en-US","isPartOf":{"@id":"https://www.gov.ca.gov/#/schema/WebSite"},"breadcrumb":{"@type":"BreadcrumbList","@id":"https://www.gov.ca.gov/#/schema/BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"item":"https://www.gov.ca.gov/","name":"Governor of California"}
+{%- if kind == "article" -%}
+{%- for breadcrumb in schema_breadcrumbs -%}
+,{"@type":"ListItem","position":{{ forloop.index | plus: 1 }},"item":{{ breadcrumb.url | metadata_json }},"name":{{ breadcrumb.name | metadata_json }}}
+{%- endfor -%}
+,{"@type":"ListItem","position":{{ schema_breadcrumbs.size | plus: 2 }},"name":{{ metadata_title_base | metadata_json }}}
+{%- else -%}
+,{"@type":"ListItem","position":2,"name":{{ schema_breadcrumb_title | metadata_json }}}
+{%- endif -%}
+]}{% if kind == "article" %},"potentialAction":{"@type":"ReadAction","target":{{ canonical_url | metadata_json }}},"datePublished":{{ published_time | metadata_json }},"dateModified":{{ modified_time | metadata_json }},"author":{"@type":"Person","@id":{{ schema_author_id | metadata_json }}{% if schema_author_name != nil %},"name":{{ schema_author_name | metadata_json }}{% endif %}}{% endif %}}]}</script>

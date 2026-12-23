@@ -80,13 +80,13 @@ test("page sources build independently, retain literal content, and use shared t
   const changedPage = path.join(fixture, "pages", pages[0].replace(/\.html$/, ".liquid"));
   const literal = "<!-- {{ literal }} {% if literal %} -->\n";
   const source = fs.readFileSync(changedPage, "utf8");
-  assert.match(source, /<title>/);
+  assert.match(source, /<link rel="next"/);
   assert.match(source, /<\/main>/);
   fs.writeFileSync(changedPage, source
-    .replace("<title>", "<title>Edited ")
+    .replace('<link rel="next"', '<link data-test="edited" rel="next"')
     .replace("</main>", `${literal}</main>`));
   const edited = originals.get(pages[0])
-    .replace("<title>", "<title>Edited ")
+    .replace('<link rel="next"', '<link data-test="edited" rel="next"')
     .replace("</main>", `${literal}</main>`);
   assert.notEqual(edited, originals.get(pages[0]));
   result = build();
@@ -95,6 +95,21 @@ test("page sources build independently, retain literal content, and use shared t
   for (const page of pages.slice(1)) {
     assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"), originals.get(page));
   }
+
+  const metadata = path.join(fixture, "prototype-2019/_includes/metadata.liquid");
+  const originalMetadata = fs.readFileSync(metadata, "utf8");
+  const oldLocale = '<meta property="og:locale" content="en_US">';
+  const newLocale = '<meta property="og:locale" content="en_CA">';
+  assert.ok(originalMetadata.includes(oldLocale));
+  fs.writeFileSync(metadata, originalMetadata.replace(oldLocale, newLocale));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const page of pages) {
+    const original = page === pages[0] ? edited : originals.get(page);
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
+      original.replace(oldLocale, newLocale));
+  }
+  fs.writeFileSync(metadata, originalMetadata);
 
   const header = path.join(fixture, "prototype-2019/_includes/header.liquid");
   const footer = path.join(fixture, "prototype-2019/_includes/footer.liquid");
@@ -129,7 +144,8 @@ test("article timestamps are shared by metadata and JSON-LD", t => {
     recursive: true,
     filter: source => path.basename(source) !== "node_modules",
   });
-  for (const page of [pages[0], pages[2]]) {
+  const missingImageFields = "2019/06/05/governor-newsom-issues-executive-order-to-support-schools-impacted-by-wildfires/index.html";
+  for (const page of [pages[0], pages[2], missingImageFields]) {
     const source = page.replace(/\.html$/, ".liquid");
     const destination = path.join(fixture, "pages", source);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -139,9 +155,25 @@ test("article timestamps are shared by metadata and JSON-LD", t => {
   const original = fs.readFileSync(template, "utf8");
   const published = "2021-04-02T18:24:37-07:00";
   const modified = "2024-12-31T23:59:59+00:00";
+  const breadcrumbs = [
+    { url: "https://example.test/one/", name: 'Category "one"' },
+    { url: "https://example.test/two/", name: "Category <two>" },
+  ];
+  const author = 'Author "Example" <editor>';
   fs.writeFileSync(template, original
     .replace(/^published_time: .*$/m, `published_time: "${published}"`)
-    .replace(/^modified_time: .*$/m, `modified_time: "${modified}"`));
+    .replace(/^modified_time: .*$/m, `modified_time: "${modified}"`)
+    .replace(/^schema_breadcrumbs: .*$/m, `schema_breadcrumbs: ${JSON.stringify(breadcrumbs)}`)
+    .replace(/^schema_author_id: .*$/m, match => `${match}\nschema_author_name: ${JSON.stringify(author)}`));
+  const missingFieldsTemplate = path.join(fixture, "pages", missingImageFields.replace(/\.html$/, ".liquid"));
+  const missingFieldsSource = fs.readFileSync(missingFieldsTemplate, "utf8");
+  fs.writeFileSync(missingFieldsTemplate, missingFieldsSource.replace(/^image_path: .*$/m,
+    match => `${match}\nimage_alt: "New alt"\nimage_width: 640\nimage_height: 480`));
+  const listingTemplate = path.join(fixture, "pages", pages[0].replace(/\.html$/, ".liquid"));
+  const listingSource = fs.readFileSync(listingTemplate, "utf8");
+  fs.writeFileSync(listingTemplate, listingSource
+    .replace(/^schema_breadcrumb_title: .*$/m, 'schema_breadcrumb_title: "Custom archive"')
+    .replace(/^title: .*$/m, match => `${match}\ndescription: "Archive description"`));
   const build = () => spawnSync(process.execPath, [
     cli, "--config=eleventy.config.js", "--quiet",
   ], { cwd: path.join(fixture, "prototype-2019"), encoding: "utf8" });
@@ -154,13 +186,39 @@ test("article timestamps are shared by metadata and JSON-LD", t => {
   const schema = graph.find(item => item["@type"] === "WebPage");
   assert.equal(schema.datePublished, published);
   assert.equal(schema.dateModified, modified);
+  assert.equal(schema.author.name, author);
+  assert.deepEqual(schema.breadcrumb.itemListElement.slice(1, -1), breadcrumbs.map((breadcrumb, index) => ({
+    "@type": "ListItem", position: index + 2, item: breadcrumb.url, name: breadcrumb.name,
+  })));
+  assert.equal(schema.breadcrumb.itemListElement.at(-1).position, 4);
+  assert.ok(article.includes("\\u003c"));
   const listing = fs.readFileSync(path.join(fixture, ".preview-2019", pages[0]), "utf8");
   assert.doesNotMatch(listing, /article:(?:published|modified)_time|"datePublished"|"dateModified"/);
+  assert.ok(listing.includes('<meta name="description" content="Archive description">'));
+  const listingGraph = JSON.parse(listing.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+  const listingSchema = listingGraph.find(item => item["@type"] === "CollectionPage");
+  assert.equal(listingSchema.description, "Archive description");
+  assert.equal(listingSchema.breadcrumb.itemListElement.at(-1).name, "Custom archive");
+  const addedFields = fs.readFileSync(path.join(fixture, ".preview-2019", missingImageFields), "utf8");
+  assert.ok(addedFields.includes('<meta property="og:image:alt" content="New alt">'));
+  assert.ok(addedFields.includes('<meta name="twitter:image:alt" content="New alt">'));
+  assert.ok(addedFields.includes('<meta property="og:image:width" content="640">'));
+  assert.ok(addedFields.includes('<meta property="og:image:height" content="480">'));
 
   fs.writeFileSync(template, original.replace(/^published_time: .*$/m, "published_time: 123"));
   result = build();
   assert.notEqual(result.status, 0);
   assert.match(result.stderr + result.stdout, /Metadata must be a string/);
+
+  fs.writeFileSync(template, original.replace(/^schema_breadcrumbs: .*$/m, "schema_breadcrumbs: null"));
+  result = build();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /Schema breadcrumbs must be an array/);
+
+  fs.writeFileSync(template, original.replace('kind: "article"', 'kind: "invalid"'));
+  result = build();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr + result.stdout, /Metadata kind must be article or archive/);
 });
 
 test("untemplated pages copy unchanged and cannot collide with template output", t => {

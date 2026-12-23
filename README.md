@@ -59,7 +59,10 @@ copied. Remove the corresponding Liquid source when replacing a template;
 the build fails if both sources target the same output page.
 
 Each page source follows its URL's folder structure and contains its own
-`<main>` content, page-specific metadata, and other page-specific markup.
+`<main>` content, page-specific metadata values, and other page-specific markup.
+The [shared metadata template](prototype-2019/_includes/metadata.liquid)
+renders the canonical, Open Graph, Twitter, and JSON-LD sections for articles
+and archive listings.
 The canonical base URL is configured once in
 [`prototype-2019/_data/site.json`](prototype-2019/_data/site.json); keep its
 trailing slash. The page's permalink supplies the remaining path. Canonical
@@ -93,12 +96,15 @@ absolute path without a query string, appended to the configured canonical
 base (including any base path). Where present, `image_alt` supplies both alt
 tags, and `image_width` and `image_height` are positive integer pixel
 dimensions. Some historical pages lack alt or dimension tags; adding a field
-to one of those pages also requires adding the corresponding tag to its
-template. Resize query parameters were removed, and dimensions for those
-images now match the stored files.
+to one of those pages adds the corresponding tags. Resize query parameters
+were removed, and dimensions for those images now match the stored files.
 The image used by six pages at `wp-content/uploads/2018/11/slider-1024x683.jpg`
 was restored from an [Internet Archive capture](https://web.archive.org/web/20190108200112id_/https://www.gov.ca.gov/wp-content/uploads/2018/11/slider-1024x683.jpg)
 of the original site.
+
+Article JSON-LD uses `schema_breadcrumbs` for intermediate breadcrumb items,
+plus `schema_author_id` and optional `schema_author_name` for its author.
+Archive listings use `schema_breadcrumb_title` for their final breadcrumb.
 
 The editable [header](prototype-2019/_includes/header.liquid) and
 [footer](prototype-2019/_includes/footer.liquid) are shared; their `root`
