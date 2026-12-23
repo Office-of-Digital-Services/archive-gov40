@@ -74,6 +74,18 @@ module.exports = function (eleventyConfig) {
     }
     return topicCounts[slug];
   });
+  eleventyConfig.addFilter("select_archive_month", (html, month) => {
+    if (month == null) return html;
+    if (typeof month !== "string" || !/^\d{4}\/(0[1-9]|1[0-2])$/.test(month)) {
+      throw new TypeError("Archive month must use YYYY/MM.");
+    }
+    const option = `<option value="https://www.gov.ca.gov/${month}/">`;
+    const position = html.indexOf(option);
+    if (position === -1 || html.indexOf(option, position + option.length) !== -1) {
+      throw new Error(`Archive month is missing or duplicated: ${month}`);
+    }
+    return html.replace(option, option.replace('">', '" selected="selected">'));
+  });
   eleventyConfig.addFilter("canonical_path_url", (urlPath, base) => {
     if (typeof urlPath !== "string" || !urlPath.startsWith("/") || urlPath.startsWith("//") || /[?#]/.test(urlPath)) {
       throw new TypeError("URL path must be absolute, without a query or fragment.");

@@ -1,31 +1,4 @@
-{% render "2019/sidebar-opening.liquid" %}{% raw %}<div id="block-2" class="et_pb_widget widget_block">
-<h2 class="wp-block-heading">News type</h2>
-</div><div id="block-3" class="et_pb_widget widget_block widget_categories"><ul class="wp-block-categories-list wp-block-categories-taxonomy-category wp-block-categories">	<li class="cat-item cat-item-207"><a href="/category/agriculture/">Agriculture</a>
-</li>
-	<li class="cat-item cat-item-172"><a href="/category/content-types/">Content Types</a>
-</li>
-	<li class="cat-item cat-item-27"><a href="/category/executive-orders/">Executive orders</a>
-</li>
-	<li class="cat-item cat-item-106"><a href="/category/featured/">Featured</a>
-</li>
-	<li class="cat-item cat-item-71"><a href="/category/first-partner/">First Partner</a>
-</li>
-	<li class="cat-item cat-item-22"><a href="/category/media-advisories/">Media advisories</a>
-</li>
-	<li class="cat-item cat-item-17"><a href="/category/press-releases/">Press releases</a>
-</li>
-	<li class="cat-item cat-item-47"><a href="/category/proclamations/">Proclamations</a>
-</li>
-	<li class="cat-item cat-item-188"><a href="/category/recent-news/">Recent news</a>
-</li>
-	<li class="cat-item cat-item-107"><a href="/category/spanish/">Spanish</a>
-</li>
-	<li class="cat-item cat-item-57"><a href="/category/top-story/">Top story</a>
-</li>
-</ul></div><div id="block-10" class="et_pb_widget widget_block">
-<h2 class="wp-block-heading">Date</h2>
-</div><div id="block-11" class="et_pb_widget widget_block widget_archive"><div class="wp-block-archives-dropdown wp-block-archives"><label for="wp-block-archives-2" class="wp-block-archives__label screen-reader-text">Archives</label>
-		<select id="wp-block-archives-2" name="archive-dropdown">
+{% capture dropdown %}{% raw %}<select id="wp-block-archives-2" name="archive-dropdown">
 		<option value="">Select Month</option>	<option value="https://www.gov.ca.gov/2026/12/"> December 2026 </option>
 	<option value="https://www.gov.ca.gov/2026/11/"> November 2026 </option>
 	<option value="https://www.gov.ca.gov/2026/10/"> October 2026 </option>
@@ -121,4 +94,5 @@
 	<option value="https://www.gov.ca.gov/2019/04/"> April 2019 </option>
 	<option value="https://www.gov.ca.gov/2019/03/"> March 2019 </option>
 	<option value="https://www.gov.ca.gov/2019/02/"> February 2019 </option>
-{% endraw %}
+	<option value="https://www.gov.ca.gov/2019/01/"> January 2019 </option>
+</select>{% endraw %}{% endcapture %}{{ dropdown | select_archive_month: selected_month }}

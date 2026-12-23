@@ -125,9 +125,15 @@ Fragment names include a content identifier from extraction; they are not
 recalculated during builds.
 
 The [shared footer scripts](prototype-2019/_includes/2019/footer-common-scripts.liquid)
-are used by two footer variants. The `category_archives` parameter retains an
+are used by three footer variants. The `category_archives` parameter retains an
 additional historical script where it was present; each variant keeps its own
-opening scripts.
+opening scripts. The [translation widget](prototype-2019/_includes/2019/footer-translation-widget.liquid)
+is also shared with a fourth footer variant.
+
+The [article head](prototype-2019/_includes/2019/head-article-common.liquid)
+preserves an optional historical CSS block, and the
+[archive head](prototype-2019/_includes/2019/head-archive-common.liquid)
+preserves each variant's stylesheet version.
 
 Topic-cloud accessibility counts in 2019 templates come from
 [`topic-counts.json`](prototype-2019/_data/topic-counts.json). They use the
@@ -135,7 +141,13 @@ highest values found in the existing archive; update this file when final
 counts are available. The [shared sidebar opening](prototype-2019/_includes/2019/sidebar-opening.liquid)
 contains the search form and topic cloud. Its optional `water_font_size`
 parameter preserves historical Water tag sizes; date selections and other
-sidebar variations remain separate. Untemplated pages are not changed.
+sidebar variations remain separate. The
+[archive dropdown](prototype-2019/_includes/2019/archive-month-dropdown.liquid)
+keeps the historical month URLs and accepts an optional `selected_month` in
+`YYYY/MM` format. Its
+[continuation](prototype-2019/_includes/2019/sidebar-after-dropdown.liquid)
+retains the additional script used on archive listings. Untemplated pages are
+not changed.
 
 The sources use standard Liquid `include`, `render`, and `raw` tags. HTML
 between `raw` and `endraw` is literal, including `{{` and `{%` in scripts.

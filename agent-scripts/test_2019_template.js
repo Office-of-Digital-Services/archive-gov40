@@ -205,7 +205,7 @@ test("shared footer retains variant scripts and their order", t => {
     recursive: true,
     filter: source => path.basename(source) !== "node_modules",
   });
-  const selected = ["2019/01/page/6/index.html", pages[2]];
+  const selected = ["2019/01/page/6/index.html", pages[2], "2019/06/page/2/index.html", "2019/04/index.html"];
   const archived = new Map();
   for (const page of selected) {
     const source = page.replace(/\.html$/, ".liquid");
@@ -228,6 +228,10 @@ test("shared footer retains variant scripts and their order", t => {
     ["divi-custom-script-js", "fitvids-js", "caweb-module-extension-frontend-bundle-js",
       "caweb-external-custom-2-scripts-js", "caweb-external-custom-3-scripts-js",
       "caweb-external-custom-4-scripts-js"],
+    ["divi-custom-script-js", "fitvids-js", "easypiechart-js", "salvattore-js",
+      "caweb-module-extension-frontend-bundle-js", "caweb-external-custom-2-scripts-js",
+      "caweb-external-custom-4-scripts-js"],
+    [],
   ];
   for (const [index, output] of outputs.entries()) {
     let previous = -1;
@@ -238,6 +242,7 @@ test("shared footer retains variant scripts and their order", t => {
     }
   }
   assert.doesNotMatch(outputs[0], /id="caweb-external-custom-3-scripts-js"/);
+  assert.doesNotMatch(outputs[2], /id="caweb-external-custom-3-scripts-js"/);
   assert.match(outputs[1], /var et_pb_box_shadow_elements = \[\];\n\/\/# sourceURL=divi-custom-script-js-extra\n<\/script>/);
 
   const shared = path.join(fixture, "prototype-2019/_includes/2019/footer-common-scripts.liquid");
@@ -249,6 +254,138 @@ test("shared footer retains variant scripts and their order", t => {
   result = build();
   assert.equal(result.status, 0, result.stderr);
   for (const [index, page] of selected.entries()) {
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
+      index < 3 ? outputs[index].replace(before, after) : outputs[index]);
+  }
+  fs.writeFileSync(shared, original);
+  const widget = path.join(fixture, "prototype-2019/_includes/2019/footer-translation-widget.liquid");
+  const widgetSource = fs.readFileSync(widget, "utf8");
+  const widgetText = "Your feedback will be used to help improve Google Translate";
+  const editedWidgetText = "Prototype translation feedback";
+  assert.equal(widgetSource.split(widgetText).length, 2);
+  fs.writeFileSync(widget, widgetSource.replace(widgetText, editedWidgetText));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
+      outputs[index].replace(widgetText, editedWidgetText));
+  }
+});
+
+test("archive dropdown preserves selected months and shares its options", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-dropdown-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const selected = [
+    "2019/01/page/2/index.html",
+    "2019/02/page/3/index.html",
+    "2019/03/index.html",
+    "2019/07/24/governor-gavin-newsom-signs-bill-creating-safe-drinking-water-fund/index.html",
+    "2019/01/10/governor-newsom-proposes-2019-20-california-for-all-state-budget/index.html",
+  ];
+  const archived = new Map();
+  for (const page of selected) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+    archived.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [cli, "--config=eleventy.config.js", "--quiet"], {
+    cwd: path.join(fixture, "prototype-2019"), encoding: "utf8",
+  });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  result = installVerifier(fixture, archived)();
+  assert.equal(result.status, 0, result.stderr);
+  const outputs = selected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+  for (const [index, output] of outputs.slice(0, 4).entries()) {
+    const dropdown = output.match(/<select id="wp-block-archives-2"[\s\S]*?<\/select>/);
+    assert.ok(dropdown);
+    assert.equal([...dropdown[0].matchAll(/<option\b/g)].length, 97);
+    const selectedOptions = [...dropdown[0].matchAll(/<option value="([^"]*)" selected="selected">/g)];
+    assert.equal(selectedOptions.length, index < 3 ? 1 : 0);
+    if (index < 3) assert.equal(selectedOptions[0][1], `https://www.gov.ca.gov/2019/0${index + 1}/`);
+  }
+  assert.doesNotMatch(outputs[4], /id="wp-block-archives-2"/);
+
+  const shared = path.join(fixture, "prototype-2019/_includes/2019/archive-month-dropdown.liquid");
+  const original = fs.readFileSync(shared, "utf8");
+  const before = "> February 2020 </option>";
+  const after = "> Edited February 2020 </option>";
+  assert.equal(original.split(before).length, 2);
+  fs.writeFileSync(shared, original.replace(before, after));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
+      outputs[index].replace(before, after));
+  }
+  fs.writeFileSync(shared, original);
+  const march = path.join(fixture, "pages", selected[2].replace(/\.html$/, ".liquid"));
+  const marchSource = fs.readFileSync(march, "utf8");
+  for (const [month, error] of [["2019/13", /Archive month must use YYYY\/MM/],
+    ["1900/01", /Archive month is missing or duplicated: 1900\/01/]]) {
+    fs.writeFileSync(march, marchSource.replace("selected_month: '2019/03'", `selected_month: '${month}'`));
+    result = build();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr + result.stdout, error);
+  }
+});
+
+test("shared head variants preserve CSS and stylesheet versions", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-head-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const selected = [
+    "2019/12/13/governor-newsom-announces-appointments-17/index.html",
+    "2019/06/25/ahead-of-implementation-date-of-new-gun-safety-policies-in-california-governor-newsom-and-state-leaders-reaffirm-commitment-to-ending-epidemic-of-gun-violence/index.html",
+    "2019/01/page/6/index.html",
+    "2019/06/page/2/index.html",
+  ];
+  const archived = new Map();
+  for (const page of selected) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+    archived.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [cli, "--config=eleventy.config.js", "--quiet"], {
+    cwd: path.join(fixture, "prototype-2019"), encoding: "utf8",
+  });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  result = installVerifier(fixture, archived)();
+  assert.equal(result.status, 0, result.stderr);
+  const outputs = selected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+  const extraCss = "@media (min-width:981px){.et_pb_gutter.et_pb_gutters1 #left-area{width:75%}";
+  assert.ok(!outputs[0].includes(extraCss));
+  assert.ok(outputs[1].includes(extraCss));
+  assert.match(outputs[2], /et-divi-customizer-global\.min\.51f95fbecee0\.css\?ver=1796952591/);
+  assert.match(outputs[3], /et-divi-customizer-global\.min\.51f95fbecee0\.css\?ver=1796948584/);
+
+  const edits = [
+    ["head-article-common.liquid", 'id="dashicons-css"', 'id="prototype-dashicons-css"'],
+    ["head-archive-common.liquid", 'id="et-divi-customizer-global-cached-inline-styles"',
+      'id="prototype-customizer-global-cached-inline-styles"'],
+  ];
+  for (const [name, before, after] of edits) {
+    const file = path.join(fixture, "prototype-2019/_includes/2019", name);
+    const source = fs.readFileSync(file, "utf8");
+    assert.equal(source.split(before).length, 2);
+    fs.writeFileSync(file, source.replace(before, after));
+  }
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    const [, before, after] = edits[index < 2 ? 0 : 1];
     assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
       outputs[index].replace(before, after));
   }
