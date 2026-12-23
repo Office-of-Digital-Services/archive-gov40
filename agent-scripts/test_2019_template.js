@@ -309,7 +309,14 @@ test("shared footer retains variant scripts and their order", t => {
     recursive: true,
     filter: source => path.basename(source) !== "node_modules",
   });
-  const selected = ["2019/01/page/6/index.html", pages[2], "2019/06/page/2/index.html", "2019/04/index.html"];
+  const selected = [
+    "2019/01/page/6/index.html",
+    pages[2],
+    "2019/06/page/2/index.html",
+    "2019/04/index.html",
+    "2019/02/index.html",
+    "2019/01/10/governor-newsom-proposes-2019-20-california-for-all-state-budget/index.html",
+  ];
   const archived = new Map();
   for (const page of selected) {
     const source = page.replace(/\.html$/, ".liquid");
@@ -335,7 +342,7 @@ test("shared footer retains variant scripts and their order", t => {
     ["divi-custom-script-js", "fitvids-js", "easypiechart-js", "salvattore-js",
       "caweb-module-extension-frontend-bundle-js", "caweb-external-custom-2-scripts-js",
       "caweb-external-custom-4-scripts-js"],
-    [],
+    [], [], [],
   ];
   for (const [index, output] of outputs.entries()) {
     let previous = -1;
@@ -348,6 +355,10 @@ test("shared footer retains variant scripts and their order", t => {
   assert.doesNotMatch(outputs[0], /id="caweb-external-custom-3-scripts-js"/);
   assert.doesNotMatch(outputs[2], /id="caweb-external-custom-3-scripts-js"/);
   assert.match(outputs[1], /var et_pb_box_shadow_elements = \[\];\n\/\/# sourceURL=divi-custom-script-js-extra\n<\/script>/);
+  assert.match(outputs[4], /<iframe name="votingFrame" frameborder="0" title="Google Translate Vote"><\/iframe>/);
+  for (const index of [3, 5]) {
+    assert.match(outputs[index], /<iframe name="votingFrame" frameborder="0"><\/iframe>/);
+  }
 
   const shared = path.join(fixture, "prototype-2019/_includes/2019/footer-common-scripts.liquid");
   const original = fs.readFileSync(shared, "utf8");
@@ -362,7 +373,7 @@ test("shared footer retains variant scripts and their order", t => {
       index < 3 ? outputs[index].replace(before, after) : outputs[index]);
   }
   fs.writeFileSync(shared, original);
-  const widget = path.join(fixture, "prototype-2019/_includes/2019/footer-translation-widget.liquid");
+  const widget = path.join(fixture, "prototype-2019/_includes/2019/footer-translation-opening.liquid");
   const widgetSource = fs.readFileSync(widget, "utf8");
   const widgetText = "Your feedback will be used to help improve Google Translate";
   const editedWidgetText = "Prototype translation feedback";

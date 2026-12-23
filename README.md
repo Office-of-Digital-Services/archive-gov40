@@ -147,7 +147,10 @@ additional historical script where it was present; each variant keeps its own
 opening scripts. The [shared Divi scripts](prototype-2019/_includes/2019/footer-divi-scripts.liquid)
 use `fitvids` and `charts` to preserve the scripts present on each page. The
 [translation widget](prototype-2019/_includes/2019/footer-translation-widget.liquid)
-is also shared with a fourth footer variant. Verification permits changes to
+is also shared with a fourth footer variant. Its
+[shared opening](prototype-2019/_includes/2019/footer-translation-opening.liquid)
+accepts `voting_title` for pages whose voting iframe has a title.
+Verification permits changes to
 blank lines at selected footer script boundaries and between two specific Divi
 variable declarations.
 
