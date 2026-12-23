@@ -127,8 +127,10 @@ recalculated during builds.
 Topic-cloud accessibility counts in 2019 templates come from
 [`topic-counts.json`](prototype-2019/_data/topic-counts.json). They use the
 highest values found in the existing archive; update this file when final
-counts are available. Historical tag sizes and other sidebar variations are
-preserved. Untemplated pages are not changed.
+counts are available. The [shared sidebar opening](prototype-2019/_includes/2019/sidebar-opening.liquid)
+contains the search form and topic cloud. Its optional `water_font_size`
+parameter preserves historical Water tag sizes; date selections and other
+sidebar variations remain separate. Untemplated pages are not changed.
 
 The sources use standard Liquid `include`, `render`, and `raw` tags. HTML
 between `raw` and `endraw` is literal, including `{{` and `{%` in scripts.

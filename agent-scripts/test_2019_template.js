@@ -210,6 +210,7 @@ test("topic counts are shared across sidebar variants", t => {
     "2019/01/page/7/index.html",
     "2019/07/24/governor-gavin-newsom-signs-bill-creating-safe-drinking-water-fund/index.html",
     "2019/12/13/governor-newsom-announces-appointments-17/index.html",
+    pages[2],
   ];
   const archived = new Map();
   for (const page of selected) {
@@ -232,9 +233,27 @@ test("topic counts are shared across sidebar variants", t => {
     assert.ok(output.includes('aria-label="Appointments (734 items)"'));
     assert.ok(output.includes('aria-label="Climate (720 items)"'));
   }
+  const waterSizes = ["11.3541666667pt", "11.5pt", "11.28125pt", "11.3541666667pt", "11.3541666667pt"];
+  for (const [index, output] of outputs.entries()) {
+    assert.ok(output.includes(`tag-link-201 tag-link-position-19" style="font-size: ${waterSizes[index]};"`));
+  }
   assert.ok(outputs[0].includes('value="https://www.gov.ca.gov/2019/01/" selected="selected"'));
   assert.ok(outputs[0].includes("var makeSpace = false;"));
   assert.doesNotMatch(outputs[3], /var makeSpace = false;/);
+
+  const sidebar = path.join(fixture, "prototype-2019/_includes/2019/sidebar-opening.liquid");
+  const originalSidebar = fs.readFileSync(sidebar, "utf8");
+  const search = 'placeholder="Search News"';
+  const changedSearch = 'placeholder="Search archive"';
+  assert.equal(originalSidebar.split(search).length, 2);
+  fs.writeFileSync(sidebar, originalSidebar.replace(search, changedSearch));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
+      outputs[index].replace(search, changedSearch));
+  }
+  fs.writeFileSync(sidebar, originalSidebar);
 
   const data = path.join(fixture, "prototype-2019/_data/topic-counts.json");
   const counts = JSON.parse(fs.readFileSync(data, "utf8"));
