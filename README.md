@@ -144,7 +144,9 @@ replaced by a direct render at its callers, retaining any fixed parameters.
 The [shared footer scripts](prototype-2019/_includes/2019/footer-common-scripts.liquid)
 are used by three footer variants. The `category_archives` parameter retains an
 additional historical script where it was present; each variant keeps its own
-opening scripts. The [translation widget](prototype-2019/_includes/2019/footer-translation-widget.liquid)
+opening scripts. The [shared Divi scripts](prototype-2019/_includes/2019/footer-divi-scripts.liquid)
+use `fitvids` and `charts` to preserve the scripts present on each page. The
+[translation widget](prototype-2019/_includes/2019/footer-translation-widget.liquid)
 is also shared with a fourth footer variant. Verification permits changes to
 blank lines at selected footer script boundaries and between two specific Divi
 variable declarations.

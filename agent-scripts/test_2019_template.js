@@ -376,6 +376,69 @@ test("shared footer retains variant scripts and their order", t => {
   }
 });
 
+test("shared Divi scripts retain page variants and remain editable", t => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-divi-"));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
+    recursive: true,
+    filter: source => path.basename(source) !== "node_modules",
+  });
+  const selected = [
+    "2019/01/index.html",
+    pages[2],
+    "2019/01/page/6/index.html",
+    "2019/01/10/governor-newsom-proposes-2019-20-california-for-all-state-budget/index.html",
+    "2019/07/06/governor-newsom-requests-presidential-emergency-declaration-for-direct-federal-assistance-for-earthquakes-near-ridgecrest/index.html",
+  ];
+  const archived = new Map();
+  for (const page of selected) {
+    const source = page.replace(/\.html$/, ".liquid");
+    const destination = path.join(fixture, "pages", source);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(root, "pages", source), destination);
+    archived.set(page, fs.readFileSync(path.join(root, "_site", page), "utf8"));
+  }
+  const build = () => spawnSync(process.execPath, [cli, "--config=eleventy.config.js", "--quiet"], {
+    cwd: path.join(fixture, "prototype-2019"), encoding: "utf8",
+  });
+  let result = build();
+  assert.equal(result.status, 0, result.stderr);
+  result = installVerifier(fixture, archived)();
+  assert.equal(result.status, 0, result.stderr);
+
+  const outputs = selected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
+  const expected = [
+    ["divi-custom-script-js", "fitvids-js", "easypiechart-js", "salvattore-js",
+      "caweb-module-extension-frontend-bundle-js"],
+    ["divi-custom-script-js", "fitvids-js", "caweb-module-extension-frontend-bundle-js"],
+    ["divi-custom-script-js", "fitvids-js", "magnific-popup-js"],
+    ["divi-custom-script-js", "caweb-module-extension-frontend-bundle-js"],
+    ["divi-custom-script-js", "fitvids-js", "caweb-module-extension-frontend-bundle-js"],
+  ];
+  const original = "var et_pb_box_shadow_elements = [];";
+  const edited = "var et_pb_box_shadow_elements = [1];";
+  for (const [index, output] of outputs.entries()) {
+    const start = output.indexOf(original);
+    assert.notEqual(start, -1, selected[index]);
+    const scripts = [...output.slice(start).matchAll(/<script id="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(scripts.slice(0, expected[index].length), expected[index], selected[index]);
+  }
+  for (const output of outputs.slice(3)) {
+    assert.match(output, /var et_pb_custom = [^\r\n]*;\nvar et_pb_box_shadow_elements = \[\];/);
+  }
+
+  const shared = path.join(fixture, "prototype-2019/_includes/2019/footer-divi-scripts.liquid");
+  const text = fs.readFileSync(shared, "utf8");
+  assert.equal(text.split(original).length, 2);
+  fs.writeFileSync(shared, text.replace(original, edited));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
+      outputs[index].replace(original, edited));
+  }
+});
+
 test("archive dropdown preserves selected months and shares its options", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-dropdown-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
