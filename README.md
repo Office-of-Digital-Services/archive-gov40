@@ -25,6 +25,7 @@ Merging to the `dev` or `main` branch automatically deploys changes.
 
 ## DEV
 
+- The `dev` branch automatically deploys to: <https://sacdtpubarchive40dev.z22.web.core.windows.net/>
 - **Site:** [www.dev-gov40.archive.gov.ca.gov](https://www.dev-gov40.archive.gov.ca.gov)
 - **Repo:** [Office-of-Digital-Services/archive-gov40](https://github.com/Office-of-Digital-Services/archive-gov40/tree/dev) - `dev` branch
 - **Pipeline:** [Office-of-Digital-Services.archive-gov40](https://calenterprise.visualstudio.com/CDT.GO.ARCHIVE.GOV.CA.GOV/_build?definitionId=1317)
