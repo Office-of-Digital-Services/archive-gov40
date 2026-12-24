@@ -1,34 +1,61 @@
 {%- assign kind = kind | metadata_kind -%}
-{%- if kind == "article" -%}
+{%- if kind == 'article' -%}
   {%- assign schema_breadcrumbs = schema_breadcrumbs | metadata_breadcrumbs -%}
 {%- endif -%}
-{%- if description != nil -%}
-  {%- include "description-variables.liquid" -%}
+{%- if description != null -%}
+  {%- include 'description-variables.liquid' -%}
 {%- endif -%}
-{% if prevpage != nil %}<link rel="prev" href="{{ prevpage | canonical_path_url: site.canonicalBaseUrl | metadata_attribute }}">
-{% endif %}{% if nextpage != nil %}<link rel="next" href="{{ nextpage | canonical_path_url: site.canonicalBaseUrl | metadata_attribute }}">
-{% endif %}{% if kind == "article" %}<link rel="canonical" href="{{ canonical_url | metadata_attribute }}">
-{% if description != nil %}<meta name="description" content="{{ short_description | metadata_attribute }}">
-{% endif %}{% endif %}<meta property="og:type" content="{% if kind == "article" %}article{% else %}website{% endif %}">
+{% if prevpage != null -%}
+  <link rel="prev" href="{{ prevpage | canonical_path_url: site.canonicalBaseUrl | metadata_attribute }}">
+{% endif -%}
+{%- if nextpage != null -%}
+  <link rel="next" href="{{ nextpage | canonical_path_url: site.canonicalBaseUrl | metadata_attribute }}">
+{% endif -%}
+{%- if kind == 'article' -%}
+  <link rel="canonical" href="{{ canonical_url | metadata_attribute }}">
+  {% if description != null -%}
+    <meta name="description" content="{{ short_description | metadata_attribute }}">
+  {% endif -%}
+{%- endif -%}
+<meta property="og:type" content="{% if kind == 'article' %}article{% else %}website{% endif %}">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Governor of California">
 <meta property="og:title" content="{{ metadata_title | metadata_attribute }}">
-{% if kind == "archive" %}<link rel="canonical" href="{{ canonical_url | metadata_attribute }}">
-{% if description != nil %}<meta name="description" content="{{ short_description | metadata_attribute }}">
-{% endif %}{% endif %}{% if description != nil %}<meta property="og:description" content="{{ description | metadata_attribute }}">
-{% endif %}<meta property="og:url" content="{{ canonical_url | metadata_attribute }}">
+{% if kind == 'archive' -%}
+  <link rel="canonical" href="{{ canonical_url | metadata_attribute }}">
+  {% if description != null -%}
+    <meta name="description" content="{{ short_description | metadata_attribute }}">
+  {% endif -%}
+{%- endif -%}
+{%- if description != null -%}
+  <meta property="og:description" content="{{ description | metadata_attribute }}">
+{% endif -%}
+<meta property="og:url" content="{{ canonical_url | metadata_attribute }}">
 <meta property="og:image" content="{{ image_url | metadata_attribute }}">
-{% if image_width != nil %}<meta property="og:image:width" content="{{ image_width | image_dimension }}">
-{% endif %}{% if image_height != nil %}<meta property="og:image:height" content="{{ image_height | image_dimension }}">
-{% endif %}{% if image_alt != nil %}<meta property="og:image:alt" content="{{ image_alt | metadata_attribute }}">
-{% endif %}{% if kind == "article" %}<meta property="article:published_time" content="{{ published_time | metadata_attribute }}">
-<meta property="article:modified_time" content="{{ modified_time | metadata_attribute }}">
-{% endif %}<meta name="twitter:card" content="summary_large_image">
+{% if image_width != null -%}
+  <meta property="og:image:width" content="{{ image_width | image_dimension }}">
+{% endif -%}
+{%- if image_height != null -%}
+  <meta property="og:image:height" content="{{ image_height | image_dimension }}">
+{% endif -%}
+{%- if image_alt != null -%}
+  <meta property="og:image:alt" content="{{ image_alt | metadata_attribute }}">
+{% endif -%}
+{%- if kind == 'article' -%}
+  <meta property="article:published_time" content="{{ published_time | metadata_attribute }}">
+  <meta property="article:modified_time" content="{{ modified_time | metadata_attribute }}">
+{% endif -%}
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ metadata_title | metadata_attribute }}">
-{% if description != nil %}<meta name="twitter:description" content="{{ description | metadata_attribute }}">
-{% endif %}<meta name="twitter:image" content="{{ image_url | metadata_attribute }}">
-{% if image_alt != nil %}<meta name="twitter:image:alt" content="{{ image_alt | metadata_attribute }}">
-{% endif %}<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.gov.ca.gov/#/schema/WebSite","url":"https://www.gov.ca.gov/","name":"Governor of California","inLanguage":"en-US","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.gov.ca.gov/search/{search_term_string}/"},"query-input":"required name=search_term_string"},"publisher":{"@type":"Organization","@id":"https://www.gov.ca.gov/#/schema/Organization","name":"Governor of California","url":"https://www.gov.ca.gov/"}},
+{% if description != null -%}
+  <meta name="twitter:description" content="{{ description | metadata_attribute }}">
+{% endif -%}
+<meta name="twitter:image" content="{{ image_url | metadata_attribute }}">
+{% if image_alt != null -%}
+  <meta name="twitter:image:alt" content="{{ image_alt | metadata_attribute }}">
+{% endif %}
+{%- # prettier-ignore -%}
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.gov.ca.gov/#/schema/WebSite","url":"https://www.gov.ca.gov/","name":"Governor of California","inLanguage":"en-US","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.gov.ca.gov/search/{search_term_string}/"},"query-input":"required name=search_term_string"},"publisher":{"@type":"Organization","@id":"https://www.gov.ca.gov/#/schema/Organization","name":"Governor of California","url":"https://www.gov.ca.gov/"}},
 {%- if kind == "article" -%}
 {"@type":"WebPage","@id":{{ canonical_url | metadata_json }},"url":{{ canonical_url | metadata_json }},"name":{{ metadata_title | metadata_json }}
 {%- else -%}

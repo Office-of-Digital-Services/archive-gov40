@@ -112,6 +112,23 @@ test("page sources build independently, retain literal content, and use shared t
     assert.match(output, /id="jquery-core-js" src="\/wp-includes\/js\/jquery\/jquery\.min\.js\?ver=3\.7\.1"/);
   }
 
+  const metadataTemplate = path.join(fixture, "prototype-2019/_includes/metadata.liquid");
+  const metadataSource = fs.readFileSync(metadataTemplate, "utf8");
+  const metadataConfig = await prettier.resolveConfig(path.join(root, "prototype-2019/_includes/metadata.liquid"));
+  fs.writeFileSync(metadataTemplate, await prettier.format(metadataSource, { ...metadataConfig, filepath: metadataTemplate }));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const page of pages) {
+    const output = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
+    const script = /<script type="application\/ld\+json">[\s\S]*?<\/script>/;
+    const originalScript = originals.get(page).match(script)?.[0];
+    assert.ok(originalScript);
+    assert.equal(output.match(script)?.[0], originalScript);
+  }
+  result = verify();
+  assert.equal(result.status, 0, result.stderr);
+  fs.writeFileSync(metadataTemplate, metadataSource);
+
   const formattedPage = path.join(fixture, "pages", pages[0].replace(/\.html$/, ".liquid"));
   const originalSource = fs.readFileSync(formattedPage, "utf8");
   const config = await prettier.resolveConfig(path.join(root, "pages", pages[0].replace(/\.html$/, ".liquid")));
