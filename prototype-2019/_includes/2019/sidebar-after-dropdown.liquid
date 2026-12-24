@@ -32,7 +32,9 @@
 							</div> 
 		</div> 
 	</div> 
-{% endraw %}{% if archive_listing %}{% raw %}				<script>
+{% endraw %}
+{%- if archive_listing -%}
+  {% raw %}				<script>
 				jQuery(document).ready(function() {
 					var articles = document.getElementsByTagName('main')[0].getElementsByTagName('article');
 					var makeSpace = false;
@@ -54,8 +56,12 @@
 				});
 			</script>
 		<script type="speculationrules">
-{% endraw %}{% else %}{% raw %}	<script type="speculationrules">
-{% endraw %}{% endif %}{% raw %}{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/CAWeb/*","/wp-content/themes/Divi/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+{% endraw %}
+{%- else -%}
+  {% raw %}	<script type="speculationrules">
+{% endraw %}
+{%- endif -%}
+{% raw %}{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/CAWeb/*","/wp-content/themes/Divi/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
 </script>
 
 	<script type="text/javascript">
@@ -529,3 +535,4 @@
 
 
 {% endraw %}
+{%- # whitespace -%}

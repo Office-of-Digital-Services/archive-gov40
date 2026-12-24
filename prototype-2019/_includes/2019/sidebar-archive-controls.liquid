@@ -1,4 +1,5 @@
-{% render "2019/sidebar-opening.liquid" %}{% raw %}<div id="block-2" class="et_pb_widget widget_block">
+{% render '2019/sidebar-opening.liquid' -%}
+{% raw %}<div id="block-2" class="et_pb_widget widget_block">
 <h2 class="wp-block-heading">News type</h2>
 </div><div id="block-3" class="et_pb_widget widget_block widget_categories"><ul class="wp-block-categories-list wp-block-categories-taxonomy-category wp-block-categories">	<li class="cat-item cat-item-207"><a href="/category/agriculture/">Agriculture</a>
 </li>
@@ -25,4 +26,5 @@
 </ul></div><div id="block-10" class="et_pb_widget widget_block">
 <h2 class="wp-block-heading">Date</h2>
 </div><div id="block-11" class="et_pb_widget widget_block widget_archive"><div class="wp-block-archives-dropdown wp-block-archives"><label for="wp-block-archives-2" class="wp-block-archives__label screen-reader-text">Archives</label>
-		{% endraw %}{% render "2019/archive-month-dropdown.liquid", selected_month: selected_month %}
+		{% endraw %}
+{%- render '2019/archive-month-dropdown.liquid', selected_month: selected_month -%}
