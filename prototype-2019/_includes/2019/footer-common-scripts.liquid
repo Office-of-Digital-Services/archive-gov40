@@ -13,8 +13,13 @@ function googleTranslateElementInit() {
 </script>
 <script id="caweb-core-script-js" src="/assets/caweb-core.min.js"></script>
 <script id="caweb-external-custom-2-scripts-js" src="/assets/gov-manual.js"></script>
-{% endraw %}{% if category_archives %}{% raw %}<script id="caweb-external-custom-3-scripts-js" src="/wp-content/uploads/caweb-ext/js/gov-category-archives.js?ver=1.13.5"></script>{% endraw %}{% endif %}{% raw %}
+{% endraw %}
+{%- if category_archives -%}
+  {% raw %}<script id="caweb-external-custom-3-scripts-js" src="/wp-content/uploads/caweb-ext/js/gov-category-archives.js?ver=1.13.5"></script>{% endraw %}
+{%- endif -%}
+{% raw %}
 <script id="caweb-external-custom-4-scripts-js" src="/wp-content/uploads/caweb-ext/js/progress-page-side-accordion-12.js?ver=1.13.5"></script>
 <script id="caweb-external-custom-5-scripts-js" src="/wp-content/uploads/caweb-ext/js/a11y-fixes.js?ver=1.13.5"></script>
 <script id="cagov-design-system-js" src="/wp-content/plugins/design-system-wordpress/build/campaign.js?ver=1.2.6"></script>
-{% endraw %}{% render "2019/footer-translation-widget.liquid" %}
+{% endraw %}
+{%- render '2019/footer-translation-widget.liquid' -%}
