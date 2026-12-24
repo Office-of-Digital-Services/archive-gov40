@@ -12,13 +12,16 @@ modified_time: "2024-07-15T23:00:10+00:00"
 schema_breadcrumbs: [{"url": "https://www.gov.ca.gov/category/media-advisories/", "name": "Media advisories"}]
 schema_author_id: "https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464e0c52dd811"
 ---
-{% include "2019/head-opening.liquid" -%}
-{% render "2019/head-open-sans-robots.liquid" -%}
-{% include "metadata.liquid", kind: "article" -%}
-{% render "2019/head-jquery-prefetch-and-feed.liquid" -%}
-{% include "metadata-oembed.liquid" -%}
-{% render "2019/head-shared-assets.liquid" %}{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/59841"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
-{% endraw %}{% render "2019/head-close-common.liquid" %}{% raw %}<body class="wp-singular post-template-default single single-post postid-59841 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome" style="position: relative; min-height: 100%; top: 0px;"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
+{% include '2019/head-opening.liquid' -%}
+{% render '2019/head-open-sans-robots.liquid' -%}
+{% include 'metadata.liquid', kind: 'article' -%}
+{% render '2019/head-jquery-prefetch-and-feed.liquid' -%}
+{% include 'metadata-oembed.liquid' -%}
+{% render '2019/head-shared-assets.liquid' -%}
+{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/59841"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
+{% endraw %}
+{%- render '2019/head-close-common.liquid' -%}
+{% raw %}<body class="wp-singular post-template-default single single-post postid-59841 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome" style="position: relative; min-height: 100%; top: 0px;"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
 
 
 
@@ -27,7 +30,9 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464
 		</div>
 	
 
-{% endraw %}{% render "header.liquid", root: root %}{% raw %}
+{% endraw %}
+{%- render 'header.liquid', root: root -%}
+{% raw %}
 
 <div id="page-container" class="page-container-ds ">
 	<div id="et-main-area">
@@ -36,7 +41,9 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464
 
 	<article id="post-59841" class="post-59841 post type-post status-publish format-standard has-post-thumbnail hentry category-media-advisories tag-housing-homelessness">
 
-		<h1 class="page-title">{% endraw %}{{ title | heading_html }}{% raw %}</h1>		<div class="entry-content">
+		<h1 class="page-title">{% endraw %}
+{{- title | heading_html -}}
+{% raw %}</h1>		<div class="entry-content">
 		<p>SAN FRANCISCO — Governor Gavin Newsom will deliver welcoming remarks at the 75<sup>th</sup> Project Homeless Connect (PHC) Community Day of Service tomorrow in San Francisco. In 2004, then-Mayor Newsom and the San Francisco Department of Public Health created PHC as a way to bring necessary services to people experiencing homelessness in San Francisco.</p>
 <p>PHC uses a unique approach to service delivery to meet the needs of homeless San Franciscans. They serve more than 6,000 people every year through Community Day of Service events and in-house weekly services. In one day at a Community Day of Service event, a person experiencing homelessness can find services that would otherwise take months to secure. Volunteers, nonprofits, and government agencies provide participants with services through PHC. These services include dental care, eyeglasses, HIV testing, HepA vaccines, housing information, groceries, hygiene products, medical care, mental health services, SSI benefits, legal advice, California identification cards, voice mail accounts, employment counseling/job placement, wheelchair repair, addiction services, and more.</p>
 <p>Homelessness and housing insecurity have been a top priority for the Governor since taking office. The Governor’s first budget provides&nbsp;<a href="http://cert1.mail-west.com/c7rm0Uy0H/0Ugtmyuzjanm/g61/65dg/t0rviwdp/40Utgq">$1 billion</a>&nbsp;to help cities and counties fight homelessness, expedites review and approval for navigation centers and emergency shelters to help cities get people off the street faster, and provides $20 million in legal aid to help renters facing eviction. Just last week, the Governor signed the strongest package of statewide&nbsp;<a href="/2019/09/11/governor-newsom-statement-on-passage-of-strongest-package-of-renter-protections-in-the-country/">renter protections</a>&nbsp;in the nation as well as 18 bills designed to help <a href="/2019/10/09/governor-gavin-newsom-signs-18-bills-to-boost-housing-production/">jumpstart housing production</a>. Included was SB 330, major legislation aimed at removing local barriers to housing construction and speeding up new development. The state budget made a historic $<a href="http://cert1.mail-west.com/anmc7rmxDykQ/yuzj/xDgtm/g61/65dg/t0rviwdp/2xDhfk">1.75 billion investment in new housing</a>&nbsp;and&nbsp;<a href="http://cert1.mail-west.com/rm0My0Z/0Mgtmyuzjanmc7/g61/65dg/t0rviwdp/30Mlrs">created major incentives</a>&nbsp;– both sticks and carrots – to incentivize cities to approve new home construction.</p>
@@ -48,5 +55,10 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464
 		
 	</article>
 
-				</main>{% endraw %}{% render "2019/sidebar-archive-controls-and-widgets.liquid" %}{% render "footer.liquid", root: root %}{% render "2019/footer-thickbox-divi-parameters-opening.liquid" %}{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"59841","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
-{% endraw %}{% render "2019/footer-scripts-with-category-archives.liquid" %}
+				</main>{% endraw %}
+{%- render '2019/sidebar-archive-controls-and-widgets.liquid' -%}
+{%- render 'footer.liquid', root: root -%}
+{%- render '2019/footer-thickbox-divi-parameters-opening.liquid' -%}
+{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"59841","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
+{% endraw %}
+{%- render '2019/footer-scripts-with-category-archives.liquid' %}

@@ -13,13 +13,16 @@ schema_breadcrumbs: [{"url": "https://www.gov.ca.gov/category/press-releases/", 
 schema_author_id: "https://www.gov.ca.gov/#/schema/Person/4942c7cd6ae4c3fef5363b733550424d"
 schema_author_name: "danelladebel"
 ---
-{% include "2019/head-opening.liquid", omit_html_height: true -%}
-{% render "2019/head-open-sans-robots.liquid" -%}
-{% include "metadata.liquid", kind: "article" -%}
-{% render "2019/head-jquery-prefetch-and-feed.liquid" -%}
-{% include "metadata-oembed.liquid" -%}
-{% render "2019/head-shared-assets.liquid", expanded_layout_css: true %}{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/10251"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
-{% endraw %}{% render "2019/head-close-navigation-search-and-fitvids.liquid" %}{% raw %}<body class="wp-singular post-template-default single single-post postid-10251 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
+{% include '2019/head-opening.liquid', omit_html_height: true -%}
+{% render '2019/head-open-sans-robots.liquid' -%}
+{% include 'metadata.liquid', kind: 'article' -%}
+{% render '2019/head-jquery-prefetch-and-feed.liquid' -%}
+{% include 'metadata-oembed.liquid' -%}
+{% render '2019/head-shared-assets.liquid', expanded_layout_css: true -%}
+{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/10251"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
+{% endraw %}
+{%- render '2019/head-close-navigation-search-and-fitvids.liquid' -%}
+{% raw %}<body class="wp-singular post-template-default single single-post postid-10251 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
 
 
 
@@ -28,7 +31,9 @@ schema_author_name: "danelladebel"
 		</div>
 	
 
-{% endraw %}{% render "header.liquid", root: root %}{% raw %}
+{% endraw %}
+{%- render 'header.liquid', root: root -%}
+{% raw %}
 
 <div id="page-container" class="page-container-ds ">
 	<div id="et-main-area">
@@ -37,7 +42,9 @@ schema_author_name: "danelladebel"
 
 	<article id="post-10251" class="post-10251 post type-post status-publish format-standard has-post-thumbnail hentry category-press-releases category-recent-news tag-appointments">
 
-		<h1 class="page-title">{% endraw %}{{ title | heading_html }}{% raw %}</h1>		<div class="entry-content">
+		<h1 class="page-title">{% endraw %}
+{{- title | heading_html -}}
+{% raw %}</h1>		<div class="entry-content">
 		<hr>
 <p>SACRAMENTO –&nbsp;Governor Gavin Newsom&nbsp;today&nbsp;announced&nbsp;the following appointments:</p>
 <p>Richard Figueroa Jr., 60, of Sacramento,&nbsp;has been appointed&nbsp;acting director of the California Department of Health Care Services. He has served as deputy cabinet secretary in the Office of Governor Gavin Newsom since 2019. Figueroa was director of prevention for The California Endowment from 2010 to&nbsp;2018. He served as deputy cabinet secretary and health care advisor in the Office of Governor Arnold Schwarzenegger from 2006 to 2010, legislative director in the Office of California State Insurance Commissioner John Garamendi from 2003 to 2006 and deputy legislative secretary in the Office of Governor Gray Davis from 1999 to 2003. Figueroa was principal consultant at the California State Senate Insurance Committee from 1996 to 1999. He was deputy director of eligibility and enrollment at the California Managed Risk Medical Insurance Board from 1990 to 1996, senior consultant&nbsp;at the State Senate Budget and Fiscal Review Committee from 1986 to 1990 and a program analyst at the&nbsp;California&nbsp;Legislative Analyst’s Office&nbsp;from 1983 to 1986. Figueroa earned a Master of Business Administration degree from the University of California, Los Angeles. This position does not require Senate confirmation and the compensation is $215,124. Figueroa is a Democrat.</p>
@@ -50,5 +57,10 @@ schema_author_name: "danelladebel"
 		
 	</article>
 
-				</main>{% endraw %}{% render "2019/sidebar-archive-controls-and-widgets.liquid" %}{% render "footer.liquid", root: root %}{% render "2019/footer-thickbox-divi-parameters-opening.liquid" %}{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"10251","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
-{% endraw %}{% render "2019/footer-scripts-and-navigation.liquid" %}
+				</main>{% endraw %}
+{%- render '2019/sidebar-archive-controls-and-widgets.liquid' -%}
+{%- render 'footer.liquid', root: root -%}
+{%- render '2019/footer-thickbox-divi-parameters-opening.liquid' -%}
+{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"10251","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
+{% endraw %}
+{%- render '2019/footer-scripts-and-navigation.liquid' %}

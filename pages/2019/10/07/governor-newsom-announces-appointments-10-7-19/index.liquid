@@ -13,13 +13,16 @@ schema_breadcrumbs: [{"url": "https://www.gov.ca.gov/category/press-releases/", 
 schema_author_id: "https://www.gov.ca.gov/#/schema/Person/4942c7cd6ae4c3fef5363b733550424d"
 schema_author_name: "danelladebel"
 ---
-{% include "2019/head-opening.liquid" -%}
-{% render "2019/head-open-sans-robots.liquid" -%}
-{% include "metadata.liquid", kind: "article" -%}
-{% render "2019/head-jquery-prefetch-and-feed.liquid" -%}
-{% include "metadata-oembed.liquid" -%}
-{% render "2019/head-shared-assets.liquid" %}{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/10776"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
-{% endraw %}{% render "2019/head-close-common.liquid" %}{% raw %}<body class="wp-singular post-template-default single single-post postid-10776 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome" style="position: relative; min-height: 100%; top: 0px;"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
+{% include '2019/head-opening.liquid' -%}
+{% render '2019/head-open-sans-robots.liquid' -%}
+{% include 'metadata.liquid', kind: 'article' -%}
+{% render '2019/head-jquery-prefetch-and-feed.liquid' -%}
+{% include 'metadata-oembed.liquid' -%}
+{% render '2019/head-shared-assets.liquid' -%}
+{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/10776"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
+{% endraw %}
+{%- render '2019/head-close-common.liquid' -%}
+{% raw %}<body class="wp-singular post-template-default single single-post postid-10776 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome" style="position: relative; min-height: 100%; top: 0px;"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
 
 
 
@@ -28,7 +31,9 @@ schema_author_name: "danelladebel"
 		</div>
 	
 
-{% endraw %}{% render "header.liquid", root: root %}{% raw %}
+{% endraw %}
+{%- render 'header.liquid', root: root -%}
+{% raw %}
 
 <div id="page-container" class="page-container-ds ">
 	<div id="et-main-area">
@@ -37,7 +42,9 @@ schema_author_name: "danelladebel"
 
 	<article id="post-10776" class="post-10776 post type-post status-publish format-standard has-post-thumbnail hentry category-press-releases category-recent-news tag-appointments">
 
-		<h1 class="page-title">{% endraw %}{{ title | heading_html }}{% raw %}</h1>		<div class="entry-content">
+		<h1 class="page-title">{% endraw %}
+{{- title | heading_html -}}
+{% raw %}</h1>		<div class="entry-content">
 		<hr>
 <p>SACRAMENTO –&nbsp;Governor Gavin Newsom today announced&nbsp;the following appointments:</p>
 <p>Xóchitl Rodriguez Murillo, 36, of Woodland, has been appointed deputy secretary of minority veterans affairs for the California Department of Veterans Affairs. Murillo has served as Mayor of the City of Woodland since 2018 and as a sergeant in the U.S. Army Reserve since 2012. She was an appointments consultant for the Office of Assembly Speaker Anthony Rendon from 2018 to 2019, a legislative and communications aide in the Office of Assemblymember Anna Caballero from 2017 to 2018 and a consultant for Assembly Speaker Toni Atkins in 2016. Murillo was a legislative clerk in the Office of the Secretary of the Senate in 2016 and a field representative for Assemblymember Miguel Santiago from 2014 to 2016. She was assistant to the speaker in the Office of Assembly Speaker John Pérez from 2012 to 2014 and assistant daily file clerk in the Office of the Chief Clerk of the California State Assembly from 2008 to 2012. She is a member of the American Legion Yolo Post 77, Veterans of Foreign Wars Post 1985, California Latino Capitol Association Foundation and the University of California, Davis Cal Aggie Alumni Association. Murillo earned a Master of Arts degree in Spanish from California State University, Sacramento. This position does not require Senate confirmation and the compensation is&nbsp;$139,932. Murillo is a Democrat.</p>
@@ -56,5 +63,10 @@ schema_author_name: "danelladebel"
 		
 	</article>
 
-				</main>{% endraw %}{% render "2019/sidebar-archive-controls-and-widgets.liquid" %}{% render "footer.liquid", root: root %}{% render "2019/footer-thickbox-divi-parameters-opening.liquid" %}{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"10776","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
-{% endraw %}{% render "2019/footer-scripts-with-category-archives.liquid" %}
+				</main>{% endraw %}
+{%- render '2019/sidebar-archive-controls-and-widgets.liquid' -%}
+{%- render 'footer.liquid', root: root -%}
+{%- render '2019/footer-thickbox-divi-parameters-opening.liquid' -%}
+{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"10776","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
+{% endraw %}
+{%- render '2019/footer-scripts-with-category-archives.liquid' %}

@@ -115,8 +115,11 @@ test("page sources build independently, retain literal content, and use shared t
   const formattedPage = path.join(fixture, "pages", pages[0].replace(/\.html$/, ".liquid"));
   const originalSource = fs.readFileSync(formattedPage, "utf8");
   const config = await prettier.resolveConfig(path.join(root, "pages", pages[0].replace(/\.html$/, ".liquid")));
-  const formattedSource = await prettier.format(originalSource, { ...config, filepath: formattedPage });
-  assert.notEqual(formattedSource, originalSource);
+  const unformattedSource = originalSource.replace("{% include '2019/head-opening.liquid' -%}",
+    '{% include "2019/head-opening.liquid" -%}');
+  assert.notEqual(unformattedSource, originalSource);
+  const formattedSource = await prettier.format(unformattedSource, { ...config, filepath: formattedPage });
+  assert.notEqual(formattedSource, unformattedSource);
   fs.writeFileSync(formattedPage, formattedSource);
   result = build();
   assert.equal(result.status, 0, result.stderr);
@@ -347,7 +350,7 @@ test("shared footer retains variant scripts and their order", t => {
   for (const [index, output] of outputs.entries()) {
     let previous = -1;
     for (const id of ids[index]) {
-      const position = output.indexOf(`<script id="${id}"`);
+      const position = output.search(new RegExp(`<script\\s+id="${id}"`));
       assert.ok(position > previous, `${id} must be present in order`);
       previous = position;
     }
@@ -652,7 +655,7 @@ test("shared head opening preserves height and robots variants and page metadata
 
   const opening = path.join(fixture, "prototype-2019/_includes/2019/head-opening.liquid");
   const source = fs.readFileSync(opening, "utf8");
-  const title = '{% include "metadata-title.liquid" -%}';
+  const title = "{% include 'metadata-title.liquid' -%}";
   const marker = '<meta name="shared-opening-test" content="yes">\n';
   assert.equal(source.split(title).length, 2);
   fs.writeFileSync(opening, source.replace(title, marker + title));
@@ -668,10 +671,9 @@ test("shared head opening preserves height and robots variants and page metadata
 
   const archive = path.join(fixture, "pages", selected[2].replace(/\.html$/, ".liquid"));
   const archiveSource = fs.readFileSync(archive, "utf8");
-  const variant = '{% render "2019/head-open-sans-robots.liquid", noindex: true -%}';
-  assert.equal(archiveSource.split(variant).length, 2);
-  fs.writeFileSync(archive, archiveSource.replace(variant,
-    '{% render "2019/head-open-sans-robots.liquid" -%}'));
+  const variant = /({%-?\s*render\s+['"]2019\/head-open-sans-robots\.liquid['"]),\s*noindex:\s*true(\s*-?%})/g;
+  assert.equal([...archiveSource.matchAll(variant)].length, 1);
+  fs.writeFileSync(archive, archiveSource.replace(variant, "$1$2"));
   result = build();
   assert.equal(result.status, 0, result.stderr);
   for (const [index, page] of selected.entries()) {
@@ -810,10 +812,9 @@ test("shared head styles preserve closing head variants", t => {
 
   const page = path.join(fixture, "pages", selected[1].replace(/\.html$/, ".liquid"));
   const pageSource = fs.readFileSync(page, "utf8");
-  const render = '{% render "2019/head-close-common.liquid" %}';
-  assert.equal(pageSource.split(render).length, 2);
-  fs.writeFileSync(page, pageSource.replace(render,
-    '{% render "2019/head-close-common.liquid", omit_translation_assets: true %}'));
+  const render = /({%-?\s*render\s+['"]2019\/head-close-common\.liquid['"])(\s*-?%})/g;
+  assert.equal([...pageSource.matchAll(render)].length, 1);
+  fs.writeFileSync(page, pageSource.replace(render, "$1, omit_translation_assets: true$2"));
   result = build();
   assert.equal(result.status, 0, result.stderr);
   const head = fs.readFileSync(path.join(fixture, ".preview-2019", selected[1]), "utf8").split("</head>")[0];
@@ -1020,7 +1021,9 @@ test("article timestamps are shared by metadata and JSON-LD", t => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr + result.stdout, /Schema breadcrumbs must be an array/);
 
-  fs.writeFileSync(template, original.replace('kind: "article"', 'kind: "invalid"'));
+  const invalidKind = original.replace(/kind:\s*(["'])article\1/, "kind: 'invalid'");
+  assert.notEqual(invalidKind, original);
+  fs.writeFileSync(template, invalidKind);
   result = build();
   assert.notEqual(result.status, 0);
   assert.match(result.stderr + result.stdout, /Metadata kind must be article or archive/);
@@ -1313,7 +1316,7 @@ test("canonical page URLs use the shared base without changing unrelated URLs", 
       assert.equal(schema.url, expected);
       const website = graph.find(item => item["@type"] === "WebSite");
       assert.equal(website.url, "https://www.gov.ca.gov/");
-      const embeds = [...output.matchAll(/<link rel="alternate" title="oEmbed \((JSON|XML)\)"[^>]*href="([^"]*)">/g)];
+      const embeds = [...output.matchAll(/<link\s+rel="alternate"\s+title="oEmbed \((JSON|XML)\)"[^>]*href="([^"]*)"\s*>/g)];
       if (schema["@type"] === "WebPage") {
         assert.equal(schema.potentialAction.target, expected);
         assert.equal(embeds.length, 2);

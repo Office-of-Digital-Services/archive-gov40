@@ -12,13 +12,16 @@ modified_time: "2024-07-09T18:53:42+00:00"
 schema_breadcrumbs: [{"url": "https://www.gov.ca.gov/category/press-releases/", "name": "Press releases"}]
 schema_author_id: "https://www.gov.ca.gov/#/schema/Person/df7a47c360fac9c557cc867dae45cf7e"
 ---
-{% include "2019/head-opening.liquid", omit_html_height: true -%}
-{% render "2019/head-open-sans-robots.liquid" -%}
-{% include "metadata.liquid", kind: "article" -%}
-{% render "2019/head-jquery-prefetch-and-feed.liquid" -%}
-{% include "metadata-oembed.liquid" -%}
-{% render "2019/head-shared-assets.liquid", expanded_layout_css: true %}{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/3067"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
-{% endraw %}{% render "2019/head-close-navigation-search-and-fitvids.liquid" %}{% raw %}<body class="wp-singular post-template-default single single-post postid-3067 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
+{% include '2019/head-opening.liquid', omit_html_height: true -%}
+{% render '2019/head-open-sans-robots.liquid' -%}
+{% include 'metadata.liquid', kind: 'article' -%}
+{% render '2019/head-jquery-prefetch-and-feed.liquid' -%}
+{% include 'metadata-oembed.liquid' -%}
+{% render '2019/head-shared-assets.liquid', expanded_layout_css: true -%}
+{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/3067"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
+{% endraw %}
+{%- render '2019/head-close-navigation-search-and-fitvids.liquid' -%}
+{% raw %}<body class="wp-singular post-template-default single single-post postid-3067 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
 
 
 
@@ -27,7 +30,9 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/df7a47c360fac9c557cc86
 		</div>
 	
 
-{% endraw %}{% render "header.liquid", root: root %}{% raw %}
+{% endraw %}
+{%- render 'header.liquid', root: root -%}
+{% raw %}
 
 <div id="page-container" class="page-container-ds ">
 	<div id="et-main-area">
@@ -36,7 +41,9 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/df7a47c360fac9c557cc86
 
 	<article id="post-3067" class="post-3067 post type-post status-publish format-standard has-post-thumbnail hentry category-press-releases category-recent-news tag-appointments">
 
-		<h1 class="page-title">{% endraw %}{{ title | heading_html }}{% raw %}</h1>		<div class="entry-content">
+		<h1 class="page-title">{% endraw %}
+{{- title | heading_html -}}
+{% raw %}</h1>		<div class="entry-content">
 		<p>SACRAMENTO — Governor Gavin Newsom today&nbsp;announced the appointment of&nbsp;Tia Boatman-Patterson as Senior Advisor on Housing, Christina Snider as Tribal Advisor and Executive Secretary to the Native American Heritage Commission, and Anna Naimark as Tribal Negotiations Advisor in the Office of the Governor, along with the reappointment of Carl Guardino to the Transportation Commission.</p>
 <p>Tia Boatman-Patterson, 52, of Sacramento, has been appointed Senior Advisor on Housing in the Office of Governor Newsom. She will continue to serve as Executive Director of the California Housing Finance Agency, where she has served since 2014. Boatman-Patterson was General Counsel at the Sacramento Housing and Redevelopment Agency from 2009 to 2014 and special assistant to California State Assembly Speaker Fabian Núñez from 2004 to 2008 and to California State Assembly Speaker Karen Bass from 2008 to 2009. She was senior associate at Best Best and Krieger LLP from 2003 to 2004 and agency counsel at the Sacramento Housing and Redevelopment Agency from 1999 to 2003. Boatman-Patterson served in several positions for the California State Assembly Committee on Housing and Community Development from 1995 to 1999, including as&nbsp;chief consultant,&nbsp;and was a law clerk at Greve Clifford Wengel and Paras from 1992 to 1995. Boatman-Patterson earned a Juris Doctor degree from the University of the Pacific, McGeorge School of Law. This position does not require Senate confirmation and there is no compensation. Boatman-Patterson is a Democrat.</p>
 <p>Christina Snider, 32, of Auburn, has been reappointed Tribal Advisor in the Office of the Governor and Executive Secretary to the Native American Heritage Commission. Snider is a member of the Dry Creek Rancheria Band of Pomo Indians and has served as an Indian Child Welfare Act representative for the Tribe since 2017. She was of counsel at Ceiba Legal LLP from 2016 to 2017, staff attorney at the National Congress of American Indians from 2015 to 2016, a legal fellow at the Wishtoyo Foundation in 2014 and a law clerk in the Office of Tribal Justice at the U.S. Department of Justice in 2012. Snider is a member of the Dry Creek Rancheria Band of Pomo Indians Housing Advisory Committee and the California Indian Law Association. She earned a Juris Doctor degree from the University of California, Los Angeles School of Law. This position does not require Senate confirmation and the compensation is $167,952. Snider is a Democrat.</p>
@@ -48,5 +55,10 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/df7a47c360fac9c557cc86
 		
 	</article>
 
-				</main>{% endraw %}{% render "2019/sidebar-archive-controls-and-widgets.liquid" %}{% render "footer.liquid", root: root %}{% render "2019/footer-thickbox-divi-parameters-opening.liquid" %}{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"3067","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
-{% endraw %}{% render "2019/footer-scripts-and-navigation.liquid" %}
+				</main>{% endraw %}
+{%- render '2019/sidebar-archive-controls-and-widgets.liquid' -%}
+{%- render 'footer.liquid', root: root -%}
+{%- render '2019/footer-thickbox-divi-parameters-opening.liquid' -%}
+{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"3067","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
+{% endraw %}
+{%- render '2019/footer-scripts-and-navigation.liquid' %}

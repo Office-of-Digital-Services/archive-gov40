@@ -12,13 +12,16 @@ modified_time: "2024-07-09T18:21:34+00:00"
 schema_breadcrumbs: [{"url": "https://www.gov.ca.gov/category/press-releases/", "name": "Press releases"}]
 schema_author_id: "https://www.gov.ca.gov/#/schema/Person/df7a47c360fac9c557cc867dae45cf7e"
 ---
-{% include "2019/head-opening.liquid", omit_html_height: true -%}
-{% render "2019/head-open-sans-robots.liquid" -%}
-{% include "metadata.liquid", kind: "article" -%}
-{% render "2019/head-jquery-prefetch-and-feed.liquid" -%}
-{% include "metadata-oembed.liquid" -%}
-{% render "2019/head-shared-assets.liquid", expanded_layout_css: true %}{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/2177"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
-{% endraw %}{% render "2019/head-close-navigation-search-and-fitvids.liquid" %}{% raw %}<body class="wp-singular post-template-default single single-post postid-2177 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
+{% include '2019/head-opening.liquid', omit_html_height: true -%}
+{% render '2019/head-open-sans-robots.liquid' -%}
+{% include 'metadata.liquid', kind: 'article' -%}
+{% render '2019/head-jquery-prefetch-and-feed.liquid' -%}
+{% include 'metadata-oembed.liquid' -%}
+{% render '2019/head-shared-assets.liquid', expanded_layout_css: true -%}
+{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/2177"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
+{% endraw %}
+{%- render '2019/head-close-navigation-search-and-fitvids.liquid' -%}
+{% raw %}<body class="wp-singular post-template-default single single-post postid-2177 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
 
 
 
@@ -27,7 +30,9 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/df7a47c360fac9c557cc86
 		</div>
 	
 
-{% endraw %}{% render "header.liquid", root: root %}{% raw %}
+{% endraw %}
+{%- render 'header.liquid', root: root -%}
+{% raw %}
 
 <div id="page-container" class="page-container-ds ">
 	<div id="et-main-area">
@@ -36,7 +41,9 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/df7a47c360fac9c557cc86
 
 	<article id="post-2177" class="post-2177 post type-post status-publish format-standard has-post-thumbnail hentry category-press-releases category-recent-news tag-public-safety">
 
-		<h1 class="page-title">{% endraw %}{{ title | heading_html }}{% raw %}</h1>		<div class="entry-content">
+		<h1 class="page-title">{% endraw %}
+{{- title | heading_html -}}
+{% raw %}</h1>		<div class="entry-content">
 		<p><em>Speaking to young people participating in&nbsp;job training programs&nbsp;at a California youth&nbsp;correctional facility, Governor Newsom announced&nbsp;his intention to move the Division of Juvenile Justice out of the Department of Corrections and Rehabilitation</em></p>
 <p>STOCKTON —&nbsp;Surrounded by students at&nbsp;O.H. Close Youth Correctional Facility, Governor Gavin Newsom announced his Administration will begin working with the Legislature to remove&nbsp;the Division&nbsp;of Juvenile Justice (DJJ) from the California Department of Corrections and Rehabilitation. Joined by state and local leaders as well as&nbsp;childhood development experts,&nbsp;Governor&nbsp;Newsom praised the&nbsp;students at the facility who are working to develop job skills and start&nbsp;careers through&nbsp;apprenticeship and&nbsp;coding&nbsp;programs, as well as&nbsp;the staff who are helping youth address the behaviors that brought them to DJJ.&nbsp;He lifted up&nbsp;the programs as models for what&nbsp;the future of&nbsp;juvenile justice in California should look like.</p>
 <p>“Today is the beginning of the end of juvenile imprisonment as we know it,” said Governor Newsom. “Juvenile justice should be about&nbsp;helping kids imagine and pursue new lives&nbsp;— not jumpstarting the revolving door of the criminal justice system.&nbsp;The&nbsp;system should be helping these kids&nbsp;unpack&nbsp;trauma and adverse experiences many&nbsp;have suffered. And like all youth in California, those in our juvenile justice system&nbsp;should have the chance to get&nbsp;an education&nbsp;and&nbsp;develop&nbsp;skills that&nbsp;will allow them to succeed in our economy.”</p>
@@ -48,5 +55,10 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/df7a47c360fac9c557cc86
 		
 	</article>
 
-				</main>{% endraw %}{% render "2019/sidebar-archive-controls-and-widgets.liquid" %}{% render "footer.liquid", root: root %}{% render "2019/footer-thickbox-divi-parameters-opening.liquid" %}{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"2177","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
-{% endraw %}{% render "2019/footer-scripts-and-navigation.liquid" %}
+				</main>{% endraw %}
+{%- render '2019/sidebar-archive-controls-and-widgets.liquid' -%}
+{%- render 'footer.liquid', root: root -%}
+{%- render '2019/footer-thickbox-divi-parameters-opening.liquid' -%}
+{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"2177","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
+{% endraw %}
+{%- render '2019/footer-scripts-and-navigation.liquid' %}

@@ -72,6 +72,9 @@ are excluded from Prettier. Existing templates have not all been reformatted.
 HTML inside Liquid `raw` blocks remains literal and is not generally reformatted.
 Formatting can change whitespace at Liquid boundaries, even inside scripts;
 inspect the diff and run the prototype build and verifier after formatting.
+Some HTML tags span multiple includes, so their surrounding raw blocks may be
+needed for Prettier to parse a page. Even self-contained content can fail
+verification if formatting changes its text whitespace.
 
 Each page source follows its URL's folder structure and contains its own
 `<main>` content, page-specific metadata values, and other page-specific markup.

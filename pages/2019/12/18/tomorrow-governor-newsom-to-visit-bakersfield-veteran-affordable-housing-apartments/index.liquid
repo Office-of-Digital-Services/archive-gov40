@@ -12,13 +12,16 @@ modified_time: "2024-07-18T22:04:54+00:00"
 schema_breadcrumbs: [{"url": "https://www.gov.ca.gov/category/media-advisories/", "name": "Media advisories"}]
 schema_author_id: "https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464e0c52dd811"
 ---
-{% include "2019/head-opening.liquid" -%}
-{% render "2019/head-open-sans-robots.liquid" -%}
-{% include "metadata.liquid", kind: "article" -%}
-{% render "2019/head-jquery-prefetch-and-feed.liquid" -%}
-{% include "metadata-oembed.liquid" -%}
-{% render "2019/head-shared-assets.liquid" %}{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/59581"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
-{% endraw %}{% render "2019/head-close-common.liquid", stylesheet_version: '1796952591' %}{% raw %}<body class="wp-singular post-template-default single single-post postid-59581 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome" style="position: relative; min-height: 100%; top: 0px;"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
+{% include '2019/head-opening.liquid' -%}
+{% render '2019/head-open-sans-robots.liquid' -%}
+{% include 'metadata.liquid', kind: 'article' -%}
+{% render '2019/head-jquery-prefetch-and-feed.liquid' -%}
+{% include 'metadata-oembed.liquid' -%}
+{% render '2019/head-shared-assets.liquid' -%}
+{% raw %}<link rel="https://api.w.org/" href="https://www.gov.ca.gov/wp-json/"><link rel="alternate" title="JSON" type="application/json" href="https://www.gov.ca.gov/wp-json/wp/v2/posts/59581"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.gov.ca.gov/xmlrpc.php?rsd">
+{% endraw %}
+{%- render '2019/head-close-common.liquid', stylesheet_version: '1796952591' -%}
+{% raw %}<body class="wp-singular post-template-default single single-post postid-59581 single-format-standard wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome" style="position: relative; min-height: 100%; top: 0px;"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
 
 
 
@@ -27,7 +30,9 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464
 		</div>
 	
 
-{% endraw %}{% render "header.liquid", root: root %}{% raw %}
+{% endraw %}
+{%- render 'header.liquid', root: root -%}
+{% raw %}
 
 <div id="page-container" class="page-container-ds ">
 	<div id="et-main-area">
@@ -36,7 +41,9 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464
 
 	<article id="post-59581" class="post-59581 post type-post status-publish format-standard has-post-thumbnail hentry category-media-advisories tag-housing-homelessness">
 
-		<h1 class="page-title">{% endraw %}{{ title | heading_html }}{% raw %}</h1>		<div class="entry-content">
+		<h1 class="page-title">{% endraw %}
+{{- title | heading_html -}}
+{% raw %}</h1>		<div class="entry-content">
 		<p>BAKERSFIELD –&nbsp;Governor Gavin Newsom will visit Park 20<sup>th</sup> in Bakersfield, a fifty-five unit apartment complex that offers homeless veterans and low-income families housing. Residents receive on-site services from the California Veterans Assistance Foundation and Flood Bakersfield Ministries.</p>
 <p>Two weeks ago, Governor Newsom released hundreds of millions of dollars in <a href="/2019/12/04/california-unleashes-hundreds-of-millions-in-emergency-aid-for-cities-and-counties-to-fight-homelessness/">State Emergency Homeless Aid</a> and <a href="/2019/12/05/governor-newsom-launches-100-day-challenge-initiative-for-california-cities-counties-to-fight-homelessness/">issued a challenge</a> for cities and counties to partner with the state on immediate impact solutions to tackle homelessness.</p>
 <p>In September, the Governor&nbsp;<a href="/2019/09/26/building-off-historic-investment-action-to-help-cities-and-counties-tackle-homelessness-governor-newsom-signs-series-of-bills-addressing-homelessness/">signed 13 bills</a>&nbsp;into law building on the state’s historic $1 billion investment in the 2019 Budget Act. The budget provided $650 million to local governments for emergency homelessness aid. That same month, Governor Newsom&nbsp;<a href="https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2019/09/9.16.19-Letter-to-President-Trump.pdf">called on</a>&nbsp;the Trump administration to increase federal investments in housing options for people experiencing homelessness and requested 50,000 additional Housing Choice Vouchers (HCVs) and Veterans Affairs Supportive Housing (VASH) vouchers. In July, Governor Newsom&nbsp;<a href="/2019/07/16/governor-newsom-announces-regional-leaders-statewide-experts-who-will-advise-on-solutions-to-combat-homelessness/">announced</a>&nbsp;regional leaders and statewide experts who will advise his Administration on solutions to address the state’s homelessness epidemic.</p>
@@ -50,5 +57,10 @@ schema_author_id: "https://www.gov.ca.gov/#/schema/Person/865b248aed8265f4090464
 		
 	</article>
 
-				</main>{% endraw %}{% render "2019/sidebar-archive-controls-and-widgets.liquid" %}{% render "footer.liquid", root: root %}{% render "2019/footer-thickbox-divi-parameters-opening.liquid" %}{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"59581","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
-{% endraw %}{% render "2019/footer-scripts-with-category-archives.liquid" %}
+				</main>{% endraw %}
+{%- render '2019/sidebar-archive-controls-and-widgets.liquid' -%}
+{%- render 'footer.liquid', root: root -%}
+{%- render '2019/footer-thickbox-divi-parameters-opening.liquid' -%}
+{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"59581","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
+{% endraw %}
+{%- render '2019/footer-scripts-with-category-archives.liquid' %}

@@ -10,10 +10,11 @@ schema_breadcrumb_title: "May 2019"
 prevpage: "/2019/05/"
 nextpage: "/2019/05/page/3/"
 ---
-{% include "2019/head-opening.liquid" -%}
-{% render "2019/head-open-sans-robots.liquid", noindex: true -%}
-{% include "metadata.liquid", kind: "archive" -%}
-{% render "2019/head-archive-common.liquid", stylesheet_version: '1796948584' %}{% raw %}<body class="archive date paged paged-2 date-paged-2 wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome" style="position: relative; min-height: 100%; top: 0px;"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
+{% include '2019/head-opening.liquid' -%}
+{% render '2019/head-open-sans-robots.liquid', noindex: true -%}
+{% include 'metadata.liquid', kind: 'archive' -%}
+{% render '2019/head-archive-common.liquid', stylesheet_version: '1796948584' -%}
+{% raw %}<body class="archive date paged paged-2 date-paged-2 wp-theme-Divi wp-child-theme-CAWeb primary et_pb_button_helper_class et_header_style_left et_pb_footer_columns4 et_cover_background et_pb_gutter osx et_pb_gutters3 et_divi_theme et-db title-displayed classic-built sidebar-displayed design-system chrome" style="position: relative; min-height: 100%; top: 0px;"><a href="#main-content" class="skip-link da11y-screen-reader-text et_smooth_scroll_disabled">Skip to content</a>
 
 
 
@@ -22,7 +23,9 @@ nextpage: "/2019/05/page/3/"
 		</div>
 	
 
-{% endraw %}{% render "header.liquid", root: root %}{% raw %}
+{% endraw %}
+{%- render 'header.liquid', root: root -%}
+{% raw %}
 
 <div id="page-container" class="page-container-ds ">
 	<div id="et-main-area"><div class="category-title"><p><a class="arrow-left-orange" href="/newsroom/"><span class="push-txt-rt">News</span></a></p><h1>May 2019 | Page 2</h1></div>
@@ -97,7 +100,10 @@ nextpage: "/2019/05/page/3/"
 		<div class="alignleft"><a href="/2019/05/page/3/">Previous</a></div>
 		<div class="alignright"><a href="/2019/05/">Next</a></div>
 	</div>
-				</main>{% endraw %}{% raw %}{% endraw %}{% render "2019/sidebar-opening.liquid" %}{% raw %}<div id="block-2" class="et_pb_widget widget_block">
+				</main>{% endraw %}
+{% raw %}{% endraw %}
+{%- render '2019/sidebar-opening.liquid' -%}
+{% raw %}<div id="block-2" class="et_pb_widget widget_block">
 <h2 class="wp-block-heading">News type</h2>
 </div><div id="block-3" class="et_pb_widget widget_block widget_categories"><ul class="wp-block-categories-list wp-block-categories-taxonomy-category wp-block-categories">	<li class="cat-item cat-item-207"><a href="/category/agriculture/">Agriculture</a>
 </li>
@@ -124,5 +130,11 @@ nextpage: "/2019/05/page/3/"
 </ul></div><div id="block-10" class="et_pb_widget widget_block">
 <h2 class="wp-block-heading">Date</h2>
 </div><div id="block-11" class="et_pb_widget widget_block widget_archive"><div class="wp-block-archives-dropdown wp-block-archives"><label for="wp-block-archives-2" class="wp-block-archives__label screen-reader-text">Archives</label>
-		{% endraw %}{% render "2019/archive-month-dropdown.liquid", selected_month: '2019/05' %}{% render "2019/sidebar-after-dropdown.liquid", archive_listing: true %}{% render "footer.liquid", root: root %}{% render "2019/footer-thickbox-divi-parameters-opening.liquid" %}{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"6516","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
-{% endraw %}{% render "2019/footer-scripts-with-charts.liquid" %}
+		{% endraw %}
+{%- render '2019/archive-month-dropdown.liquid', selected_month: '2019/05' -%}
+{%- render '2019/sidebar-after-dropdown.liquid', archive_listing: true -%}
+{%- render 'footer.liquid', root: root -%}
+{%- render '2019/footer-thickbox-divi-parameters-opening.liquid' -%}
+{% raw %}var et_pb_custom = {"ajaxurl":"https://www.gov.ca.gov/wp-admin/admin-ajax.php","images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/images","builder_images_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/images","et_frontend_nonce":"d24de6559e","subscription_failed":"Please, check the fields below to make sure you entered the correct information.","et_ab_log_nonce":"24704274ea","fill_message":"Please, fill in the following fields:","contact_error_message":"Please, fix the following errors:","invalid":"Invalid email","captcha":"Captcha","prev":"Prev","previous":"Previous","next":"Next","wrong_captcha":"You entered the wrong number in captcha.","wrong_checkbox":"Checkbox","ignore_waypoints":"no","is_divi_theme_used":"1","widget_search_selector":".widget_search","ab_tests":[],"is_ab_testing_active":"","page_id":"6516","unique_test_id":"","ab_bounce_rate":"5","is_cache_plugin_active":"yes","is_shortcode_tracking":"","tinymce_uri":"https://www.gov.ca.gov/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors","accent_color":"#7EBEC5","waypoints_options":[]};
+{% endraw %}
+{%- render '2019/footer-scripts-with-charts.liquid' %}
