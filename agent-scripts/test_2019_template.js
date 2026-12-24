@@ -563,6 +563,8 @@ test("shared head variants preserve CSS and stylesheet versions", t => {
     "2019/06/25/ahead-of-implementation-date-of-new-gun-safety-policies-in-california-governor-newsom-and-state-leaders-reaffirm-commitment-to-ending-epidemic-of-gun-violence/index.html",
     "2019/01/page/6/index.html",
     "2019/06/page/2/index.html",
+    "2019/06/page/3/index.html",
+    "2019/06/page/4/index.html",
   ];
   const archived = new Map();
   for (const page of selected) {
@@ -585,9 +587,15 @@ test("shared head variants preserve CSS and stylesheet versions", t => {
   assert.ok(outputs[1].includes(extraCss));
   assert.match(outputs[2], /et-divi-customizer-global\.min\.51f95fbecee0\.css\?ver=1796952591/);
   assert.match(outputs[3], /et-divi-customizer-global\.min\.51f95fbecee0\.css\?ver=1796948584/);
+  assert.match(outputs[4], /et-divi-customizer-global\.min\.51f95fbecee0\.css\?ver=1796948584/);
+  assert.match(outputs[5], /et-divi-customizer-global\.min\.51f95fbecee0\.css\?ver=1797023698/);
+  for (const output of outputs) {
+    assert.equal(output.split("</head>").length, 2);
+    assert.equal(output.split('id="et-divi-customizer-global-cached-inline-styles"').length, 2);
+  }
 
   const edits = [
-    ["head-article-common.liquid", 'id="wp-block-library-inline-css"', 'id="prototype-block-library-inline-css"'],
+    ["head-shared-assets.liquid", 'id="wp-block-library-inline-css"', 'id="prototype-block-library-inline-css"'],
     ["head-archive-common.liquid", 'id="et-divi-customizer-global-cached-inline-styles"',
       'id="prototype-customizer-global-cached-inline-styles"'],
   ];
@@ -600,13 +608,14 @@ test("shared head variants preserve CSS and stylesheet versions", t => {
   result = build();
   assert.equal(result.status, 0, result.stderr);
   for (const [index, page] of selected.entries()) {
-    const [, before, after] = edits[index < 2 ? 0 : 1];
+    let expected = outputs[index].replace(edits[0][1], edits[0][2]);
+    if (index >= 2 && index <= 4) expected = expected.replace(edits[1][1], edits[1][2]);
     assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"),
-      outputs[index].replace(before, after));
+      expected);
   }
 });
 
-test("shared head opening preserves both height variants and page metadata", t => {
+test("shared head opening preserves height and robots variants and page metadata", t => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "gov40-head-opening-"));
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
   fs.cpSync(path.join(root, "prototype-2019"), path.join(fixture, "prototype-2019"), {
@@ -616,6 +625,7 @@ test("shared head opening preserves both height variants and page metadata", t =
   const selected = [
     pages[2],
     "2019/06/12/governor-newsom-statement-on-death-of-los-angeles-police-officer/index.html",
+    pages[0],
   ];
   const archived = new Map();
   for (const page of selected) {
@@ -634,6 +644,11 @@ test("shared head opening preserves both height variants and page metadata", t =
   const outputs = selected.map(page => fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"));
   assert.match(outputs[0], /<html class="no-js" lang="en" style="height: 100%;"><head>/);
   assert.match(outputs[1], /<html class="no-js" lang="en"><head>/);
+  const defaultRobots = '<meta name="robots" content="max-snippet:-1,max-image-preview:standard,max-video-preview:-1">';
+  const noindexRobots = defaultRobots.replace('content="', 'content="noindex,');
+  assert.ok(outputs[0].includes(defaultRobots));
+  assert.ok(outputs[1].includes(defaultRobots));
+  assert.ok(outputs[2].includes(noindexRobots));
 
   const opening = path.join(fixture, "prototype-2019/_includes/2019/head-opening.liquid");
   const source = fs.readFileSync(opening, "utf8");
@@ -643,10 +658,25 @@ test("shared head opening preserves both height variants and page metadata", t =
   fs.writeFileSync(opening, source.replace(title, marker + title));
   result = build();
   assert.equal(result.status, 0, result.stderr);
+  const editedOutputs = [];
   for (const [index, page] of selected.entries()) {
     const output = fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8");
     assert.equal(output.split(marker).length, 2);
     assert.equal(output.replace(marker, ""), outputs[index]);
+    editedOutputs.push(output);
+  }
+
+  const archive = path.join(fixture, "pages", selected[2].replace(/\.html$/, ".liquid"));
+  const archiveSource = fs.readFileSync(archive, "utf8");
+  const variant = '{% render "2019/head-open-sans-robots.liquid", noindex: true -%}';
+  assert.equal(archiveSource.split(variant).length, 2);
+  fs.writeFileSync(archive, archiveSource.replace(variant,
+    '{% render "2019/head-open-sans-robots.liquid" -%}'));
+  result = build();
+  assert.equal(result.status, 0, result.stderr);
+  for (const [index, page] of selected.entries()) {
+    const expected = index === 2 ? editedOutputs[index].replace(noindexRobots, defaultRobots) : editedOutputs[index];
+    assert.equal(fs.readFileSync(path.join(fixture, ".preview-2019", page), "utf8"), expected);
   }
 });
 

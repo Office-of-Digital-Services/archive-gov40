@@ -164,14 +164,16 @@ The [shared head opening](prototype-2019/_includes/2019/head-opening.liquid)
 initializes URL and title variables and renders the opening head and title.
 Its `omit_html_height` parameter preserves pages without the inline height style;
 the historical icon URLs remain unchanged.
+The [Open Sans and robots fragment](prototype-2019/_includes/2019/head-open-sans-robots.liquid)
+uses `noindex` for pages whose historical robots tag included it.
 The [shared head prelude](prototype-2019/_includes/2019/head-jquery-prefetch-and-feed.liquid)
 contains the jQuery setup, DNS prefetch links, and feed link used by all 2019 pages.
 The [navigation styles](prototype-2019/_includes/2019/head-navigation-styles.liquid)
 also contain the shared viewport and Feedzy styles used by all 2019 pages.
-The [article head](prototype-2019/_includes/2019/head-article-common.liquid)
-preserves an optional historical CSS block, and the
+The [shared head assets](prototype-2019/_includes/2019/head-shared-assets.liquid)
+preserve an optional historical article CSS block, and the
 [archive head](prototype-2019/_includes/2019/head-archive-common.liquid)
-preserves each variant's stylesheet version. The
+preserves each variant's stylesheet version and optional closing markup. The
 [closing head fragment](prototype-2019/_includes/2019/head-close-common.liquid)
 uses `critical_style_variant` for the empty critical style tag and
 `omit_translation_assets` to omit the Google Translate assets independently.
