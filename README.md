@@ -137,9 +137,9 @@ page sources also use root-relative paths; untemplated pages are unchanged. The
 head, sidebar, and script fragments, including variants that apply only to
 some pages. Fragments that were used exactly twice were returned to their page
 sources for review. Check remaining fragment usage before changing one.
-Fragment names include a content identifier from extraction; they are not
-recalculated during builds. A fragment that only renders another include is
-replaced by a direct render at its callers, retaining any fixed parameters.
+Fragment names describe their content and, where needed, historical variants.
+A fragment that only renders another include is replaced by a direct render at
+its callers, retaining any fixed parameters.
 
 The [Dashicons and Thickbox styles](prototype-2019/_includes/2019/head-dashicons-thickbox.liquid),
 [table-of-contents styles](prototype-2019/_includes/2019/head-toc-styles.liquid),
@@ -164,7 +164,7 @@ The [shared head opening](prototype-2019/_includes/2019/head-opening.liquid)
 initializes URL and title variables and renders the opening head and title.
 Its `omit_html_height` parameter preserves pages without the inline height style;
 the historical icon URLs remain unchanged.
-The [shared head prelude](prototype-2019/_includes/2019/head-68bbc90557795203.liquid)
+The [shared head prelude](prototype-2019/_includes/2019/head-jquery-prefetch-and-feed.liquid)
 contains the jQuery setup, DNS prefetch links, and feed link used by all 2019 pages.
 The [navigation styles](prototype-2019/_includes/2019/head-navigation-styles.liquid)
 also contain the shared viewport and Feedzy styles used by all 2019 pages.
@@ -172,7 +172,7 @@ The [article head](prototype-2019/_includes/2019/head-article-common.liquid)
 preserves an optional historical CSS block, and the
 [archive head](prototype-2019/_includes/2019/head-archive-common.liquid)
 preserves each variant's stylesheet version. The
-[closing head fragment](prototype-2019/_includes/2019/head-45da1204f01746f5.liquid)
+[closing head fragment](prototype-2019/_includes/2019/head-close-common.liquid)
 uses `critical_style_variant` for the empty critical style tag and
 `omit_translation_assets` to omit the Google Translate assets independently.
 Its `stylesheet_version` parameter preserves the historical stylesheet version.

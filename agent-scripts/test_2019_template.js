@@ -687,7 +687,7 @@ test("shared head prelude reaches each page variant", t => {
     assert.equal(output.split('href="//static.addtoany.com"').length, 2);
     assert.equal(output.split('title="Governor of California » Feed"').length, 2);
   }
-  const shared = path.join(fixture, "prototype-2019/_includes/2019/head-68bbc90557795203.liquid");
+  const shared = path.join(fixture, "prototype-2019/_includes/2019/head-jquery-prefetch-and-feed.liquid");
   const source = fs.readFileSync(shared, "utf8");
   assert.equal(source.split(before).length, 2);
   fs.writeFileSync(shared, source.replace(before, after));
@@ -751,7 +751,7 @@ test("shared head styles preserve closing head variants", t => {
   const after = ".prototype-rss-link-icon:after";
   assert.equal(source.split(before).length, 2);
   fs.writeFileSync(shared, source.replace(before, after));
-  const opening = path.join(fixture, "prototype-2019/_includes/2019/head-966048cfbf922c12.liquid");
+  const opening = path.join(fixture, "prototype-2019/_includes/2019/head-document-and-icons.liquid");
   const openingSource = fs.readFileSync(opening, "utf8");
   const openingBefore = '<meta name="Author" content="State of California">';
   const openingAfter = '<meta name="Author" content="Prototype">';
@@ -764,7 +764,7 @@ test("shared head styles preserve closing head variants", t => {
       outputs[index].replace(before, after).replace(openingBefore, openingAfter));
   }
 
-  const closing = path.join(fixture, "prototype-2019/_includes/2019/head-45da1204f01746f5.liquid");
+  const closing = path.join(fixture, "prototype-2019/_includes/2019/head-close-common.liquid");
   const closingSource = fs.readFileSync(closing, "utf8");
   const closingBefore = 'id="fit-vids-style"';
   const closingAfter = 'id="prototype-fit-vids-style"';
@@ -780,10 +780,10 @@ test("shared head styles preserve closing head variants", t => {
 
   const page = path.join(fixture, "pages", selected[1].replace(/\.html$/, ".liquid"));
   const pageSource = fs.readFileSync(page, "utf8");
-  const render = '{% render "2019/head-45da1204f01746f5.liquid" %}';
+  const render = '{% render "2019/head-close-common.liquid" %}';
   assert.equal(pageSource.split(render).length, 2);
   fs.writeFileSync(page, pageSource.replace(render,
-    '{% render "2019/head-45da1204f01746f5.liquid", omit_translation_assets: true %}'));
+    '{% render "2019/head-close-common.liquid", omit_translation_assets: true %}'));
   result = build();
   assert.equal(result.status, 0, result.stderr);
   const head = fs.readFileSync(path.join(fixture, ".preview-2019", selected[1]), "utf8").split("</head>")[0];
