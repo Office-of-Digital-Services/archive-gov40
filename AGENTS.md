@@ -25,9 +25,6 @@ WordPress installation.
   task. Neither is a site runtime requirement.
 - Confirm the deployment configuration before assuming which files are
   published.
-- The optional 2019 Eleventy prototype builds into `.preview-2019/`, not
-  `_site/`, from the independent page templates in `pages/2019/`; see
-  `README.md`. This repository does not configure it for deployment.
 - Deployment is configured outside this repository. For site changes, preview
   as described in `README.md`, check the affected pages and assets, and run
   any relevant tests added with the change.

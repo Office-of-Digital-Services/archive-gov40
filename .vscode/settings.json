@@ -1,9 +1,0 @@
-{
-  "files.associations": {
-    "*.liquid": "liquid"
-  },
-  "[liquid]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "editor.formatOnSave": true
-  }
-}
