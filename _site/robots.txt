@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /
+
+Sitemap: https://www.gov40.archive.gov.ca.gov/sitemap.xml
