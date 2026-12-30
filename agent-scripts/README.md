@@ -61,3 +61,21 @@ decoding, including the original percent-encoded article URL:
 ```sh
 python3 -m unittest discover -s agent-scripts -p 'test_sitemap_paths.py'
 ```
+
+## Rewrite relative hrefs
+
+Requires Python 3. This script resolves relative HTML `href` paths against each
+page and converts them to root-relative paths, preserving query strings,
+fragments, and surrounding markup. It leaves external URLs, root-relative
+URLs, and fragment-only or query-only references unchanged.
+
+```sh
+# Preview without changing files.
+python3 agent-scripts/rewrite_relative_hrefs.py
+
+# Update the archived HTML.
+python3 agent-scripts/rewrite_relative_hrefs.py --write
+
+# Run the focused tests.
+python3 -m unittest discover -s agent-scripts -p 'test_rewrite_relative_hrefs.py'
+```
