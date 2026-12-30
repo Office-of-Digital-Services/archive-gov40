@@ -32,6 +32,11 @@ of the original site.
 Merging to the `dev` or `main` branch automatically deploys changes. The
 production site is live at its canonical domain; the homepage is temporary.
 
+## New PDFs
+
+Flag newly added PDFs for manual refinement using Adobe Acrobat's
+**Optimize Scanned Image** feature.
+
 ## DEV
 
 - The `dev` branch automatically deploys to: <https://sacdtpubarchive40dev.z22.web.core.windows.net/>
