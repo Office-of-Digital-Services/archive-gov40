@@ -5,6 +5,9 @@ This repository contains the archive of Governor Gavin Newsom's website. The web
 `_site/` contains the checked-in site. There is no build step documented for
 the archive.
 
+When archive files or URLs change, previously saved external links may stop
+working; this risk is accepted.
+
 ## Local preview
 
 With Python 3 installed, run this from the repository root:

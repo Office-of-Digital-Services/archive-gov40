@@ -1,0 +1,470 @@
+{
+  "follow_up": {
+    "checked_on": "2026-12-23",
+    "note": "The missing_images section is the original rewrite snapshot. Nine entries were truncated srcset candidates; their page markup was repaired using the live pages and existing local files.",
+    "recovered_from_live": [
+      "/wp-content/uploads/2026/05/Governor-Newsom-celebrates-graduation-of-emergency-response-leaders-highlights-investments-since-2019-SEO-GFX-1080x675.png",
+      "/wp-content/uploads/2026/05/Governor-Newsom-celebrates-graduation-of-emergency-response-leaders-highlights-investments-since-2019-SEO-GFX-980x551.png",
+      "/wp-content/uploads/2026/05/Governor-Newsom-celebrates-graduation-of-emergency-response-leaders-highlights-investments-since-2019-SEO-GFX-480x270.png"
+    ],
+    "webp_conversion": {
+      "note": "Each recovered PNG was converted to a smaller .png.webp file; originals were removed after a literal reference scan of the site and verification of the WebP files.",
+      "encoder": "sharp 0.35.6",
+      "options": {
+        "quality": 50,
+        "effort": 6,
+        "alphaQuality": 50,
+        "lossless": false,
+        "nearLossless": false,
+        "smartSubsample": false,
+        "force": true
+      },
+      "images": [
+        {
+          "variant": "1080x675",
+          "source_bytes": 1053982,
+          "webp_bytes": 43614,
+          "source_sha256": "9d73176bbeacb7a3073cadbf3aaf8631657a1792a8ce9e8682191ae3a28bc5c1",
+          "webp_sha256": "72c81300bf7cfee76068538a4e9b2cf05867800696069971d11914873ad67013"
+        },
+        {
+          "variant": "980x551",
+          "source_bytes": 790374,
+          "webp_bytes": 31544,
+          "source_sha256": "d624a727e7aa57efb19afcf989bc04df336e69005ed8f0e25b9ae9fd2cdb48f5",
+          "webp_sha256": "9280ecc078b542ad8f4d08ca93955963c976c064c7a568b9f7fb17c0989a6fd0"
+        },
+        {
+          "variant": "480x270",
+          "source_bytes": 187975,
+          "webp_bytes": 11430,
+          "source_sha256": "f99456617f3725f93279e6425e6991cf03a565507536ce5640945940e646ac0c",
+          "webp_sha256": "7193f44141ed7fed45adf6ea2c22eaa16fe7f256057938f506c03af4ad01d419"
+        }
+      ]
+    },
+    "repaired_srcset_pages": [
+      "2024/10/26/the-california-weekly-oct-26/index.html",
+      "2024/11/09/the-california-weekly-nov-9/index.html",
+      "2024/11/16/the-california-weekly-nov-16/index.html",
+      "2024/11/23/the-california-weekly-nov-23/index.html",
+      "2024/12/07/the-california-weekly-dec-7/index.html",
+      "2024/12/14/the-california-weekly-dec-14/index.html",
+      "2024/12/21/the-california-weekly-dec-21/index.html",
+      "2024/12/28/the-california-weekly-dec-28/index.html",
+      "2025/01/04/the-california-weekly-jan-4/index.html"
+    ],
+    "unavailable_on_live": [
+      "/wp-content/uploads/2018/11/slider-1024x683.jpg?resize=300,200",
+      "/wp-content/uploads/2019/02/DSC5689.jpg",
+      "/wp-content/uploads/2023/01/1.13-flood-clgrd.png?w=1024",
+      "/wp-content/uploads/2024/11/2024-Veterans-Day-proclamation-scaled.jpg"
+    ]
+  },
+  "mode": "write",
+  "html_files_scanned": 6059,
+  "html_files_changed": 6059,
+  "image_urls_rewritten": 55445,
+  "missing_images": {
+    "/wp-content/uploads/2018/11/slider-1024x683.jpg?resize=300,200": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2018/11/slider-1024x683.jpg?resize=300,200",
+      "references": [
+        {
+          "page": "2019/01/page/2/index.html",
+          "line": 427,
+          "attribute": "src"
+        },
+        {
+          "page": "2019/01/page/2/index.html",
+          "line": 466,
+          "attribute": "src"
+        },
+        {
+          "page": "2019/01/page/6/index.html",
+          "line": 466,
+          "attribute": "src"
+        },
+        {
+          "page": "2019/11/index.html",
+          "line": 426,
+          "attribute": "src"
+        }
+      ]
+    },
+    "/wp-content/uploads/2019/02/DSC5689.jpg": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2019/02/DSC5689.jpg",
+      "references": [
+        {
+          "page": "2019/02/12/state-of-the-state-address/index.html",
+          "line": 424,
+          "attribute": "src"
+        }
+      ]
+    },
+    "/wp-content/uploads/2023/01/1.13-flood-clgrd.png?w=1024": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2023/01/1.13-flood-clgrd.png?w=1024",
+      "references": [
+        {
+          "page": "2023/01/13/in-santa-barbara-governor-newsom-joins-storm-preparedness-work-alongside-local-and-cal-guard-crews/index.html",
+          "line": 418,
+          "attribute": "src"
+        }
+      ]
+    },
+    "/wp-content/uploads/2024/10/Screenshot-2024-10-24-at-9.36.13": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2024/10/Screenshot-2024-10-24-at-9.36.13",
+      "references": [
+        {
+          "page": "2024/10/26/the-california-weekly-oct-26/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/10/26/the-california-weekly-oct-26/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/10/26/the-california-weekly-oct-26/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/10/26/the-california-weekly-oct-26/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/10/26/the-california-weekly-oct-26/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2024/11/Screenshot-2024-11-08-at-10.06.01": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2024/11/Screenshot-2024-11-08-at-10.06.01",
+      "references": [
+        {
+          "page": "2024/11/09/the-california-weekly-nov-9/index.html",
+          "line": 534,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/09/the-california-weekly-nov-9/index.html",
+          "line": 534,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/09/the-california-weekly-nov-9/index.html",
+          "line": 534,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/09/the-california-weekly-nov-9/index.html",
+          "line": 534,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/09/the-california-weekly-nov-9/index.html",
+          "line": 534,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/09/the-california-weekly-nov-9/index.html",
+          "line": 534,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2024/11/2024-Veterans-Day-proclamation-scaled.jpg": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2024/11/2024-Veterans-Day-proclamation-scaled.jpg",
+      "references": [
+        {
+          "page": "2024/11/10/governor-newsom-proclaims-veterans-day-highlights-major-investments-in-veteran-mental-health/index.html",
+          "line": 530,
+          "attribute": "src"
+        }
+      ]
+    },
+    "/wp-content/uploads/2024/11/Screenshot-2024-11-14-at-9.39.09": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2024/11/Screenshot-2024-11-14-at-9.39.09",
+      "references": [
+        {
+          "page": "2024/11/16/the-california-weekly-nov-16/index.html",
+          "line": 532,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/16/the-california-weekly-nov-16/index.html",
+          "line": 532,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/16/the-california-weekly-nov-16/index.html",
+          "line": 532,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/16/the-california-weekly-nov-16/index.html",
+          "line": 532,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/16/the-california-weekly-nov-16/index.html",
+          "line": 532,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/16/the-california-weekly-nov-16/index.html",
+          "line": 532,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/16/the-california-weekly-nov-16/index.html",
+          "line": 532,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2024/11/Screenshot-2024-11-21-at-12.34.32": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2024/11/Screenshot-2024-11-21-at-12.34.32",
+      "references": [
+        {
+          "page": "2024/11/23/the-california-weekly-nov-23/index.html",
+          "line": 520,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/23/the-california-weekly-nov-23/index.html",
+          "line": 520,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/23/the-california-weekly-nov-23/index.html",
+          "line": 520,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/23/the-california-weekly-nov-23/index.html",
+          "line": 520,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/23/the-california-weekly-nov-23/index.html",
+          "line": 520,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/11/23/the-california-weekly-nov-23/index.html",
+          "line": 520,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2024/12/Screenshot-2024-12-06-at-8.17.53": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2024/12/Screenshot-2024-12-06-at-8.17.53",
+      "references": [
+        {
+          "page": "2024/12/07/the-california-weekly-dec-7/index.html",
+          "line": 523,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/07/the-california-weekly-dec-7/index.html",
+          "line": 523,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/07/the-california-weekly-dec-7/index.html",
+          "line": 523,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/07/the-california-weekly-dec-7/index.html",
+          "line": 523,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/07/the-california-weekly-dec-7/index.html",
+          "line": 523,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/07/the-california-weekly-dec-7/index.html",
+          "line": 523,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2024/12/Screenshot-2024-12-13-at-1.35.02": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2024/12/Screenshot-2024-12-13-at-1.35.02",
+      "references": [
+        {
+          "page": "2024/12/14/the-california-weekly-dec-14/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/14/the-california-weekly-dec-14/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/14/the-california-weekly-dec-14/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/14/the-california-weekly-dec-14/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/14/the-california-weekly-dec-14/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/14/the-california-weekly-dec-14/index.html",
+          "line": 535,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2024/12/Screenshot-2024-12-20-at-8.01.45": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2024/12/Screenshot-2024-12-20-at-8.01.45",
+      "references": [
+        {
+          "page": "2024/12/21/the-california-weekly-dec-21/index.html",
+          "line": 526,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/21/the-california-weekly-dec-21/index.html",
+          "line": 526,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/21/the-california-weekly-dec-21/index.html",
+          "line": 526,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/21/the-california-weekly-dec-21/index.html",
+          "line": 526,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/21/the-california-weekly-dec-21/index.html",
+          "line": 526,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2024/12/Screenshot-2024-12-26-at-8.45.42": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2024/12/Screenshot-2024-12-26-at-8.45.42",
+      "references": [
+        {
+          "page": "2024/12/28/the-california-weekly-dec-28/index.html",
+          "line": 527,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/28/the-california-weekly-dec-28/index.html",
+          "line": 527,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/28/the-california-weekly-dec-28/index.html",
+          "line": 527,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/28/the-california-weekly-dec-28/index.html",
+          "line": 527,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/28/the-california-weekly-dec-28/index.html",
+          "line": 527,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2024/12/28/the-california-weekly-dec-28/index.html",
+          "line": 527,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2025/01/Screenshot-2025-01-02-at-11.10.16": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2025/01/Screenshot-2025-01-02-at-11.10.16",
+      "references": [
+        {
+          "page": "2025/01/04/the-california-weekly-jan-4/index.html",
+          "line": 519,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2025/01/04/the-california-weekly-jan-4/index.html",
+          "line": 519,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2025/01/04/the-california-weekly-jan-4/index.html",
+          "line": 519,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2025/01/04/the-california-weekly-jan-4/index.html",
+          "line": 519,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2025/01/04/the-california-weekly-jan-4/index.html",
+          "line": 519,
+          "attribute": "srcset"
+        },
+        {
+          "page": "2025/01/04/the-california-weekly-jan-4/index.html",
+          "line": 519,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2026/05/Governor-Newsom-celebrates-graduation-of-emergency-response-leaders-highlights-investments-since-2019-SEO-GFX-1080x675.png": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2026/05/Governor-Newsom-celebrates-graduation-of-emergency-response-leaders-highlights-investments-since-2019-SEO-GFX-1080x675.png",
+      "references": [
+        {
+          "page": "newsroom/page/38/index.html",
+          "line": 530,
+          "attribute": "src"
+        },
+        {
+          "page": "newsroom/page/38/index.html",
+          "line": 530,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2026/05/Governor-Newsom-celebrates-graduation-of-emergency-response-leaders-highlights-investments-since-2019-SEO-GFX-980x551.png": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2026/05/Governor-Newsom-celebrates-graduation-of-emergency-response-leaders-highlights-investments-since-2019-SEO-GFX-980x551.png",
+      "references": [
+        {
+          "page": "newsroom/page/38/index.html",
+          "line": 530,
+          "attribute": "srcset"
+        }
+      ]
+    },
+    "/wp-content/uploads/2026/05/Governor-Newsom-celebrates-graduation-of-emergency-response-leaders-highlights-investments-since-2019-SEO-GFX-480x270.png": {
+      "legacy_url": "https://www.archive.gov.ca.gov/archive/gov40/wp-content/uploads/2026/05/Governor-Newsom-celebrates-graduation-of-emergency-response-leaders-highlights-investments-since-2019-SEO-GFX-480x270.png",
+      "references": [
+        {
+          "page": "newsroom/page/38/index.html",
+          "line": 530,
+          "attribute": "srcset"
+        }
+      ]
+    }
+  }
+}
