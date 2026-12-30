@@ -14,6 +14,15 @@ WordPress installation.
 - Make targeted changes. Many pages share copied markup or assets, so check
   the impact on other pages before changing shared files or doing bulk edits.
 - Preserve existing file encoding and line endings when editing archive files.
+- Record manual archive changes and their reasons in `ARCHIVE-CHANGES.md`.
+- When importing new content, apply the same empty-asset cleanup recorded in
+  `ARCHIVE-CHANGES.md`: remove empty CSS files and their exact references,
+  including links and script-generated requests. Check shared usage first.
+- Do not reintroduce the removed CAWeb `style.css` or references to it when
+  the source file still contains only theme metadata. If an imported CSS or
+  JavaScript file contains only comments or whitespace, check for meaningful
+  metadata or directives, preserve any required attribution, and remove it and
+  its references only when it has no needed behavior.
 - Some archived links, assets, forms, scripts, and APIs point to external or
   original services. Do not assume they work locally or submit real data while
   testing.
