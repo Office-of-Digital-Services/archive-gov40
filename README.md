@@ -29,6 +29,10 @@ The historical `wp-content/uploads/2018/11/slider-1024x683.jpg` image was
 restored from an [Internet Archive capture](https://web.archive.org/web/20190108200112id_/https://www.gov.ca.gov/wp-content/uploads/2018/11/slider-1024x683.jpg)
 of the original site.
 
+The CAWeb `CaGov` font files were restored from the corresponding paths on
+<https://www.gov.ca.gov/>. The empty About-page late stylesheet was restored
+from the identical archived copy.
+
 Merging to the `dev` or `main` branch automatically deploys changes. The
 production site is live at its canonical domain; the homepage is temporary.
 
