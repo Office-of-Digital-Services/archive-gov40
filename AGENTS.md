@@ -25,9 +25,9 @@ WordPress installation.
   task. Neither is a site runtime requirement.
 - Confirm the deployment configuration before assuming which files are
   published.
-- There is no documented build or automated test suite. For site changes,
-  preview `_site/` as described in `README.md`, check the affected pages and
-  assets, and run any relevant tests added with the change.
+- Deployment is configured outside this repository. For site changes, preview
+  as described in `README.md`, check the affected pages and assets, and run
+  any relevant tests added with the change.
 - Review `git diff --check` and the diff before finishing. Report any checks
   that could not be run or behavior that a static preview cannot verify.
 - Merging to `dev` or `main` automatically deploys changes; see `README.md`.

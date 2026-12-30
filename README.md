@@ -2,8 +2,9 @@
 
 This repository contains the archive of Governor Gavin Newsom's website. The website was archived in January 2027.
 
-`_site/` contains the checked-in site. There is no build step documented for
-the archive.
+`_site/` contains the checked-in site. Deployment is configured outside this
+repository. Original captures are maintained separately in `gov40-site-html-flat`;
+the copy here may include subsequent archive updates.
 
 When archive files or URLs change, previously saved external links may stop
 working; this risk is accepted.
@@ -23,6 +24,10 @@ Ctrl+C.
 
 See [AGENTS.md](AGENTS.md) for agent guidance and
 [agent-scripts/](agent-scripts/) for development scripts.
+
+The historical `wp-content/uploads/2018/11/slider-1024x683.jpg` image was
+restored from an [Internet Archive capture](https://web.archive.org/web/20190108200112id_/https://www.gov.ca.gov/wp-content/uploads/2018/11/slider-1024x683.jpg)
+of the original site.
 
 Merging to the `dev` or `main` branch automatically deploys changes.
 
