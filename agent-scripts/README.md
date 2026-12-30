@@ -33,3 +33,31 @@ report can include incomplete candidates from malformed existing `srcset`
 values; inspect the referenced markup before sourcing those images. The
 script does not download assets. It will not overwrite an existing report.
 Review the changes and report before deploying.
+
+## Rewrite legacy site URLs
+
+Requires Python 3. This script replaces legacy Gov40 archive and governor
+website URL prefixes with the canonical archive domain in text resources
+under `_site/` (HTML, CSS, JavaScript, SVG, XML, and text files). It also
+handles URL-encoded and JSON-escaped URLs. Paths, queries, fragments, and
+file formatting are preserved. It does not create missing files or services.
+
+```sh
+# Preview without changing files.
+python3 agent-scripts/rewrite_legacy_urls.py
+
+# Update the site files.
+python3 agent-scripts/rewrite_legacy_urls.py --write
+
+# Run the focused tests.
+python3 -m unittest discover -s agent-scripts -p 'test_rewrite_legacy_urls.py'
+```
+
+## Check sitemap paths
+
+Requires Python 3. Check that sitemap URLs resolve to local files after URL
+decoding, including the original percent-encoded article URL:
+
+```sh
+python3 -m unittest discover -s agent-scripts -p 'test_sitemap_paths.py'
+```
