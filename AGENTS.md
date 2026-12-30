@@ -23,6 +23,11 @@ WordPress installation.
 - Put agent development scripts in `agent-scripts/`, outside `_site/`. Python
   and Node.js are options for local tooling; choose the language that fits the
   task. Neither is a site runtime requirement.
+- For WebP conversion, use Node.js and Sharp with `quality: 50`, `effort: 6`,
+  and `alphaQuality: 50`. Check that the result is smaller and visually
+  acceptable. Remove image variants made unused by the change after checking
+  for references across the archive, including responsive images, styles,
+  scripts, and social-sharing metadata.
 - Confirm the deployment configuration before assuming which files are
   published.
 - Deployment is configured outside this repository. For site changes, preview
