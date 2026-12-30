@@ -23,15 +23,15 @@ use absolute URLs and may not be served from the local preview. Stop it with
 Ctrl+C.
 
 See [AGENTS.md](AGENTS.md) for agent guidance and
-[agent-scripts/](agent-scripts/) for development scripts.
+[agent-scripts/](agent-scripts/) for development scripts. Manual archive
+changes are recorded in [ARCHIVE-CHANGES.md](ARCHIVE-CHANGES.md).
 
 The historical `wp-content/uploads/2018/11/slider-1024x683.jpg` image was
 restored from an [Internet Archive capture](https://web.archive.org/web/20190108200112id_/https://www.gov.ca.gov/wp-content/uploads/2018/11/slider-1024x683.jpg)
 of the original site.
 
 The CAWeb `CaGov` font files were restored from the corresponding paths on
-<https://www.gov.ca.gov/>. The empty About-page late stylesheet was restored
-from the identical archived copy.
+<https://www.gov.ca.gov/>.
 
 Merging to the `dev` or `main` branch automatically deploys changes. The
 production site is live at its canonical domain; the homepage is temporary.
@@ -52,7 +52,9 @@ Flag newly added PDFs for manual refinement using Adobe Acrobat's
 ## Production
 
 - **Canonical domain:** [www.gov40.archive.gov.ca.gov](https://www.gov40.archive.gov.ca.gov/)
-- **Status:** Live; the homepage is temporary.
+- **Status:** Live but not yet publicly announced or in use; the homepage is
+  temporary. Before the public release, cached references do not need to be
+  preserved when removing files.
 - **Production branch:** `main`
 - **Repo:** [Office-of-Digital-Services/archive-gov40](https://github.com/Office-of-Digital-Services/archive-gov40/)
 - **Storage Account:** `sacdtpubarchivecagov40`
