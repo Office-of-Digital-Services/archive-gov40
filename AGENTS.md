@@ -31,3 +31,6 @@ WordPress installation.
 - Review `git diff --check` and the diff before finishing. Report any checks
   that could not be run or behavior that a static preview cannot verify.
 - Merging to `dev` or `main` automatically deploys changes; see `README.md`.
+  The canonical production domain is
+  <https://www.gov40.archive.gov.ca.gov/>. The production homepage is
+  temporary.

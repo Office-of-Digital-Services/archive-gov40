@@ -29,7 +29,8 @@ The historical `wp-content/uploads/2018/11/slider-1024x683.jpg` image was
 restored from an [Internet Archive capture](https://web.archive.org/web/20190108200112id_/https://www.gov.ca.gov/wp-content/uploads/2018/11/slider-1024x683.jpg)
 of the original site.
 
-Merging to the `dev` or `main` branch automatically deploys changes.
+Merging to the `dev` or `main` branch automatically deploys changes. The
+production site is live at its canonical domain; the homepage is temporary.
 
 ## DEV
 
@@ -41,6 +42,8 @@ Merging to the `dev` or `main` branch automatically deploys changes.
 
 ## Production
 
-- **Site:** [gov40.archive.gov.ca.gov](https://www.gov40.archive.gov.ca.gov/)
+- **Canonical domain:** [www.gov40.archive.gov.ca.gov](https://www.gov40.archive.gov.ca.gov/)
+- **Status:** Live; the homepage is temporary.
+- **Production branch:** `main`
 - **Repo:** [Office-of-Digital-Services/archive-gov40](https://github.com/Office-of-Digital-Services/archive-gov40/)
 - **Storage Account:** `sacdtpubarchivecagov40`
