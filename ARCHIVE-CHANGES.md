@@ -8,7 +8,7 @@ when making changes that future maintainers need to understand.
 - Restored `/serp/` Google Custom Search initialization, replacing the captured
   empty widget and removing captured Google search runtime assets so the
   retained loader loads its current dependencies. Search forms now use
-  `/serp/`; client-side code populates their query fields and the heading from
+  `/serp`; client-side code populates their query fields and the heading from
   `q`. The existing engine still returns live Gov.ca.gov links. Original
   captures remain unchanged, and the flat-capture transformer preserves this
   restoration on regeneration.
@@ -17,6 +17,14 @@ when making changes that future maintainers need to understand.
     loads advertising and traffic-quality services; no requests to the removed
     Google Analytics, Google Tag Manager, or Siteimprove trackers were observed.
     Existing archive-host font CORS errors occur in the local preview.
+- Changed all shared `search-form` actions and the search results form action
+  to the exact root-relative `/serp` path. Only those action attributes were
+  replaced; existing page edits, search scripts, and unrelated forms were
+  preserved. The flat-capture rules apply the same path to new pages.
+  - Verified all 6,635 search forms across 6,634 affected pages use `/serp`;
+    compared archive diffs to confirm only the action attributes changed.
+    In local preview, keyboard submission from `/about/` reached the search
+    results page and displayed 10 results for `test`.
 
 ## 2026-12-30
 
