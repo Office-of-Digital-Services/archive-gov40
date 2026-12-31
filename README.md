@@ -22,7 +22,7 @@ reproduce server-side functionality or external services. Some site assets
 use absolute URLs and may not be served from the local preview. Stop it with
 Ctrl+C.
 
-See [AGENTS.md](AGENTS.md) for agent guidance and
+See [AGENTS.md](AGENTS.md) for project-wide contributor guidance and
 [agent-scripts/](agent-scripts/) for development scripts. Manual archive
 changes are recorded in [ARCHIVE-CHANGES.md](ARCHIVE-CHANGES.md).
 
