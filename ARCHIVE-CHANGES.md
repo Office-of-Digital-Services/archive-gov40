@@ -3,6 +3,21 @@
 This log records manual changes to archived content and assets. Add an entry
 when making changes that future maintainers need to understand.
 
+## 2026-12-31
+
+- Restored `/serp/` Google Custom Search initialization, replacing the captured
+  empty widget and removing captured Google search runtime assets so the
+  retained loader loads its current dependencies. Search forms now use
+  `/serp/`; client-side code populates their query fields and the heading from
+  `q`. The existing engine still returns live Gov.ca.gov links. Original
+  captures remain unchanged, and the flat-capture transformer preserves this
+  restoration on regeneration.
+  - Verified in local preview: results for `test`, keyboard submission of
+    `climate`, and keyboard navigation to result page 2. Google search still
+    loads advertising and traffic-quality services; no requests to the removed
+    Google Analytics, Google Tag Manager, or Siteimprove trackers were observed.
+    Existing archive-host font CORS errors occur in the local preview.
+
 ## 2026-12-30
 
 - Restored the CAWeb `CaGov` icon fonts in
