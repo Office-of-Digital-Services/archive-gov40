@@ -5,6 +5,24 @@ when making changes that future maintainers need to understand.
 
 ## 2026-12-31
 
+- Audited future imports in `gov40-site-html-flat` against the downstream
+  preservation work. Added replayable retirement of approved empty Divi CSS
+  and the attributed CAWeb metadata stylesheet, restored-asset hash checks,
+  three verified downstream WebP mappings, pending visual-review metadata,
+  PDF Acrobat follow-up, relative browser URL resolution and decoded Unicode
+  output paths. New stylesheet response hashes prevent deleting changed
+  functioning content at previously retired URLs. The temporary homepage is
+  protected, and raw captures remain separate. Sitemap generation remains
+  owned here; the `!` alias remains intentional. This audit changes import
+  rules, not the deployed site or existing HTML/binary assets. See the flat
+  project's `guides/import-preservation.md` for rules, limitations and handoff.
+  - All 94 focused source tests and two archive sitemap-path tests passed.
+    Seven in-memory regenerated candidates were idempotent; cache-disabled
+    local browser checks verified the five requested resources, Thickbox,
+    pagination and search. These candidates are not byte-identical to current
+    downstream pages. The read-only audit reports 6,504 missing distinct paths
+    and five exceptions; its 6,650 proposed changes were not applied.
+
 - Normalized browser-facing internal URLs in 6,649 HTML files and 21 shared
   stylesheets to root-relative paths. This covers navigation, favicon links,
   responsive/lazy sources, inline CSS and JavaScript configuration, CSS imports,
