@@ -1,4 +1,7 @@
-# Agent guide
+# Project guidance
+
+The repository and development rules below apply to all contributors. Any
+agent-specific instructions are identified as such.
 
 ## Repository
 
@@ -14,6 +17,7 @@ WordPress installation.
 - Make targeted changes. Many pages share copied markup or assets, so check
   the impact on other pages before changing shared files or doing bulk edits.
 - Preserve existing file encoding and line endings when editing archive files.
+- Do not add pages marked `noindex` to the sitemap.
 - Record manual archive changes and their reasons in `ARCHIVE-CHANGES.md`.
 - When importing new content, apply the same empty-asset cleanup recorded in
   `ARCHIVE-CHANGES.md`: remove empty CSS files and their exact references,

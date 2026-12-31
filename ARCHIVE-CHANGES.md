@@ -39,3 +39,8 @@ when making changes that future maintainers need to understand.
   Tags:         california, caweb, cdt
   Text Domain:  cawebpublishing
   ```
+- Retained the duplicate March 19, 2020 stay-at-home order page at
+  `/2020/03/19/governor-gavin-newsom-issues-stay-at-home-order!/` to preserve
+  existing links. Its canonical URL is
+  `/2020/03/19/governor-gavin-newsom-issues-stay-at-home-order/`; only the
+  canonical URL is included in the sitemap.
