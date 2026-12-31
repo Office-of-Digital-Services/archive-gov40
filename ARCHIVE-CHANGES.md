@@ -3,6 +3,71 @@
 This log records manual changes to archived content and assets. Add an entry
 when making changes that future maintainers need to understand.
 
+## 2026-12-31
+
+- Normalized browser-facing internal URLs in 6,649 HTML files and 21 shared
+  stylesheets to root-relative paths. This covers navigation, favicon links,
+  responsive/lazy sources, inline CSS and JavaScript configuration, CSS imports,
+  fonts and images, and recognized `/archive/gov40` legacy prefixes. Thickbox
+  consumes its corrected inline `loadingAnimation` configuration; its existing
+  JavaScript consumer did not need modification.
+  - The flat-capture project now runs this syntax-aware normalization last on
+    every page and JS/CSS import, after image and asset rewrites. It checks local
+    targets and records missing targets and parse/runtime exceptions rather
+    than silently retaining live-site dependencies. Original captures and
+    downloaded originals remain untouched. No binaries were changed or empty
+    assets restored.
+  - Verified all corrected files against the committed originals: canonical,
+    social and JSON-LD metadata, BOM presence and CRLF counts were preserved;
+    shared stylesheets match the requested transformation. Refreshed output
+    provenance hashes. A final pass over 8,366 files proposed no further changes.
+    All 55 focused normalization and dependent import tests passed.
+  - In a fresh local browser with CDP caching disabled, `/2019/01/` requested
+    the Thickbox loading GIF, favicon, CaGov WOFF and TTF, and campaign logo SVG
+    from the local origin with HTTP 200. Both font formats were explicitly
+    loaded from their stylesheet definitions. Thickbox opened and closed with
+    Escape. Also checked `/about/`, `/2019/01/page/2/`,
+    `/priorities-and-progress/`, and `/serp/?q=test` (10 results): no requests
+    to the original or canonical archive host, failed local requests, or local
+    HTTP errors were observed in these checks.
+  - The flat project's `gov-ca-gov-data/gov-ca-gov-local-browser-urls.json`
+    records 101,243 missing referring URLs across 6,514 distinct paths,
+    including uncaptured pages/assets, Divi module fonts, cache stylesheets,
+    directory configuration and unavailable WordPress endpoints. Three
+    exceptions remain: a malformed historical proclamation link and two
+    Magnific Popup `//about:blank` references. These were preserved for review;
+    the archive is not complete.
+  - External Google search, translation and fonts, AddToAny sharing, and CDT
+    alerts remain functional dependencies. Search still links to live
+    Gov.ca.gov results and loads Google advertising/traffic-quality services;
+    this is not a tracking-free or offline-only archive.
+  - Future imports must bring corrected HTML and shared CSS/JS together at
+    their existing paths, retain absolute canonical/social metadata and
+    existing empty-asset cleanup, and rerun the flat project's audit after
+    additional transformations. Do not overwrite normalized output with raw
+    captures or restore absolute browser URLs. These changes are not deployed.
+
+- Restored `/serp/` Google Custom Search initialization, replacing the captured
+  empty widget and removing captured Google search runtime assets so the
+  retained loader loads its current dependencies. Search forms now use
+  `/serp`; client-side code populates their query fields and the heading from
+  `q`. The existing engine still returns live Gov.ca.gov links. Original
+  captures remain unchanged, and the flat-capture transformer preserves this
+  restoration on regeneration.
+  - Verified in local preview: results for `test`, keyboard submission of
+    `climate`, and keyboard navigation to result page 2. Google search still
+    loads advertising and traffic-quality services; no requests to the removed
+    Google Analytics, Google Tag Manager, or Siteimprove trackers were observed.
+    Existing archive-host font CORS errors occur in the local preview.
+- Changed all shared `search-form` actions and the search results form action
+  to the exact root-relative `/serp` path. Only those action attributes were
+  replaced; existing page edits, search scripts, and unrelated forms were
+  preserved. The flat-capture rules apply the same path to new pages.
+  - Verified all 6,635 search forms across 6,634 affected pages use `/serp`;
+    compared archive diffs to confirm only the action attributes changed.
+    In local preview, keyboard submission from `/about/` reached the search
+    results page and displayed 10 results for `test`.
+
 ## 2026-12-30
 
 - Restored the CAWeb `CaGov` icon fonts in
